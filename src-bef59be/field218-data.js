@@ -3,6 +3,7 @@ import { AREA227, AREA227_RESTS, AREA227_FORGES } from './area227-data.js';
 import { WIDE281 } from './wide281.js';
 import { DESERT291 } from './desert291.js';
 import { SOUTH361 } from './south361.js';
+import { RIDGE373 } from './ridge373.js';
 export const FIELD218_PLACES = {
   rests: [
     { id: 'brook', name: '沢の渡り', at: [-2.6, 24.6], spot: [-1.2, 25.4], face: [1.6, 37] },
@@ -16,7 +17,8 @@ export const FIELD218_PLACES = {
   ].filter((r) => !r.free || FREE218.on).concat(AREA227.on ? AREA227_RESTS : [])
     .concat(WIDE281.on ? [WIDE281.rest] : [])
     .concat(DESERT291.on ? DESERT291.rests : [])
-    .concat(SOUTH361.on ? SOUTH361.rests : []),
+    .concat(SOUTH361.on ? SOUTH361.rests : [])
+    .concat(RIDGE373.on ? [RIDGE373.rest] : []),
   forges: [
     { id: 'clearing', name: '古木の野鍛冶', at: [7.4, 95], forge: [5.4, 95.6], face: [8, 104] },
     { id: 'ford', name: '渡し場の野鍛冶', at: [11.2, 149.4], forge: [13.2, 148.0], face: [4, 153] },

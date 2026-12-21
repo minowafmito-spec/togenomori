@@ -7,7 +7,7 @@ import { HEAD348, rim348 } from './head348.js';
 import { SOUTH361, WAYS361, CAMPWAY361, brink361, southLand361 } from './south361.js';
 import { SEA329, STACKS329, WAYS329, inSea329, seaH329, seaLand329, edge329 } from './sea329.js';
 import { CLIMB294, thornIn294 } from './climb294.js';
-import { ridgeOpen373 } from './ridge373.js';
+import { RIDGE373, ridgeOpen373, viewMore373 } from './ridge373.js';
 import { VALLEY, ROUTE, NPCS, valleyReach, valleyGrid, valleyWaterLevel } from './valley-data.js';
 import { FIELD218_PLACES, restKey, forgeKey } from './field218-data.js';
 import { ITEMS } from './rules.js';
@@ -96,6 +96,7 @@ export function createMap221(d) {
   let st = mapState221(null);
   const tm = { t: 0, tt: 0, since: 0, cells: 0, n: 0, fogV: 1, drawnV: 0, hx: NaN, hz: NaN, hf: NaN };
   const H0 = { x: 0, z: 0 };
+  const view373 = { cells: 0, told: false };
   const markOf = (id) => { for (let i = 0; i < st.marks.length; i++) if (st.marks[i][0] === id) return st.marks[i]; return null; };
   function addMark(id, x, z, why) {
     if (markOf(id) || !MARKS221[id] || !Number.isFinite(x + z)) return false;
@@ -139,8 +140,14 @@ export function createMap221(d) {
     if (!h || !h.pos) return;
     H0.x = h.pos.x; H0.z = h.pos.z;
     if (!Number.isFinite(H0.x + H0.z)) return;
-    const n = fogReveal(st.fog, H0.x, H0.z, T.reveal + (d.up295 ? viewMore295(d.up295()) : 0) + (T.sea && H0.x < T.sea.x1 ? T.openR : 0));
+    const more373 = RIDGE373.on ? viewMore373(H0.x, H0.z, heightAt) : 0;
+    const n = fogReveal(st.fog, H0.x, H0.z, T.reveal + (d.up295 ? viewMore295(d.up295()) : 0) + (T.sea && H0.x < T.sea.x1 ? T.openR : 0) + more373);
     if (n) { tm.cells += n; tm.fogV++; }
+    if (more373 > 0 && !view373.told) {
+      view373.cells += n;
+      const word = d.$ ? d.$('toast218') : null;
+      if (view373.cells >= RIDGE373.view.tell && more373 >= RIDGE373.view.high && !(word && word.classList.contains('on'))) { view373.told = true; if (d.toast) d.toast('見晴らしがいい', '尾根の上からは遠くまで見える。地図が広く開いた　<kbd>M</kbd> 地図'); d.log?.('map221 ridge373 view: ' + view373.cells + ' cells'); }
+    }
     const M = d.mods;
     const cr = M.critters;
     if (cr && cr.list) {
