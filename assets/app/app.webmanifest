@@ -1,0 +1,28 @@
+{
+ "name": "トゲの森",
+ "short_name": "トゲの森",
+ "description": "獣の兆しを読み、斬り、その牙で刃を鍛える3D狩猟アクションRPG。",
+ "lang": "ja",
+ "start_url": "../../",
+ "scope": "../../",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#0e0f0c",
+ "theme_color": "#0e0f0c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
