@@ -28,9 +28,15 @@ export function sandShade287(S = DESERT287.shade) {
     vec3 alb287 = max(material.diffuseColor, vec3(1e-4));
     const vec3 LW287 = vec3(0.2126, 0.7152, 0.0722);
     float li287 = dot(reflectedLight.indirectDiffuse, LW287) / max(dot(alb287 * ${v3(S.tint)}, LW287), 1e-4);
-    reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, alb287 * ${v3(S.tint)} * li287, ${f3(S.k)} * uWarm287);
+    reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, alb287 * ${v3(S.tint)} * li287, ${f3(S.k)} * uWarm287 * mix(${f3(S.night)}, 1.0, uDay287)); // (NIGHT365 the moon's fill keeps its own hue)
     float steep287 = clamp((1.0 - normalize(vNw281).y) * ${f3(S.steep)}, 0.0, 1.0);
     reflectedLight.indirectDiffuse += alb287 * RECIPROCAL_PI * ${v3(S.bounce)} * (uWarm287 * uDay287 * steep287);
+  }`;
+}
+export function sandNight365(S = DESERT287.shade) {
+  return `{
+    float n365 = (1.0 - uDay287) * ${f3(S.grey)};
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), n365);
   }`;
 }
 export const swirlVertex287 = `

@@ -3,6 +3,8 @@ import { WIDE281 } from './wide281.js';
 import { DESERT291, mesaU291, hollowD291, rock291, wadiZ291, wadiHalf291, scatter291, drifts292, feet350 } from './desert291.js';
 import { CUT350 } from './cut350.js';
 import { DESERT292 } from './desert292.js';
+import { DESERT287 } from './desert287-data.js';
+import { U287 } from './wide281-view.js';
 import { FACE354 } from './face354.js';
 import { SUN357, SUN357_GL } from './sun357.js';
 import { RIPPLE358 } from './ripple358.js';
@@ -301,6 +303,8 @@ function sandstone292(mat) {
     const at = sh.fragmentShader.includes('#include <emissivemap_fragment>') ? '#include <emissivemap_fragment>' : '#include <lights_fragment_begin>';
     const geo = sh.vertexShader.includes('#include <project_vertex>') && sh.vertexShader.includes('#include <common>') && sh.fragmentShader.includes('#include <common>');
     if (geo && STONE305.on) for (const k of ['uR300', 'uMR300', 'uK300']) sh.uniforms[k] = U300[k];
+    const n365 = geo && DESERT287.on && DESERT287.shade.grey > 0;
+    if (n365) sh.uniforms.uDay287 = U287.uDay287;
     if (geo) {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vH292;\nvarying vec3 vN292;')
         .replace('#include <project_vertex>', `{
@@ -316,7 +320,7 @@ function sandstone292(mat) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 ${SUN357.on ? '#define POROUS357 // (weather.js: no gloss in the rain)' : ''}
 varying vec4 vH292;
-varying vec3 vN292;${STONE305.on ? '\nuniform sampler2D uR300; uniform vec3 uMR300; uniform float uK300;' : ''}
+varying vec3 vN292;${STONE305.on ? '\nuniform sampler2D uR300; uniform vec3 uMR300; uniform float uK300;' : ''}${n365 ? '\nuniform float uDay287;' : ''}
 float h292(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n292(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(h292(i), h292(i + vec2(1.0, 0.0)), u.x), mix(h292(i + vec2(0.0, 1.0)), h292(i + vec2(1.0, 1.0)), u.x), u.y); }`);
@@ -344,11 +348,12 @@ ${STONE305.on ? `  #ifndef FLAT_SHADED
   float line292 = ${R.ground.toFixed(2)} + 0.1 + 0.2 * wind292 + 0.14 * (n292(vH292.yz * 1.7) - 0.5);
   float sand292 = 1.0 - smoothstep(line292 - 0.05, line292 + 0.09, vH292.x);
   sand292 = max(sand292, 0.6 * smoothstep(0.72, 0.95, nn292.y) * (1.0 - smoothstep(line292 + 0.1, line292 + 0.55, vH292.x)) * smoothstep(0.35, 0.65, n292(vH292.yz * 3.1 + 5.0)));
-  diffuseColor.rgb = mix(diffuseColor.rgb, ${c3(R.sand)} * (0.92 + 0.14 * n292(vH292.yz * 9.0)), sand292 * ${STONE305.on ? '0.45' : '0.94'});` : ''}
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${c3(R.sand)} * (0.92 + 0.14 * n292(vH292.yz * 9.0)), sand292 * ${STONE305.on ? '0.45' : '0.94'});` : ''}${n365 ? `
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), (1.0 - uDay287) * ${DESERT287.shade.grey.toFixed(2)}); // NIGHT365 under the moon grey with the dunes` : ''}
 }
 ${at}`);
   };
-  m.customProgramCacheKey = () => (ck && ck !== THREE.Material.prototype.customProgramCacheKey ? ck.call(mat) : '') + '|sand292' + (STONE305.on ? '-305' : '') + (SUN357.on ? '-357' : '');
+  m.customProgramCacheKey = () => (ck && ck !== THREE.Material.prototype.customProgramCacheKey ? ck.call(mat) : '') + '|sand292' + (STONE305.on ? '-305' : '') + (SUN357.on ? '-357' : '') + (DESERT287.on && DESERT287.shade.grey > 0 ? '-365' : '');
   m.name = (mat.name || '') + ' sand292';
   return m;
 }

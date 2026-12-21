@@ -19,6 +19,7 @@ import { COOK286 } from './cook286-data.js';
 import { PEOPLE332 } from './ura332-data.js';
 import { CRAB331 } from './crab331-data.js';
 import { SEAFIN336, down336, nextTurn336, crabSense336, loopLen336, loopAt336, wingTurn336 } from './seafin336-data.js';
+import { SOUTH361 } from './south361.js';
 const TAU = Math.PI * 2;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -35,6 +36,7 @@ export function createLife336(d) {
   const SEA = SEA329.sea, PERIOD = SEA329.tide.period;
   const F = TRAP264.fight, B4 = TRAP264.boar, C6 = TRAP266.fight, K7 = TRAP267.back, C7 = TRAP267.charge;
   const LOW = QUALITY.level === 'low';
+  const COLS = CR.colonies.concat(SOUTH361.on ? [SOUTH361.shore.colony] : []), WHEELS = GU.wheel.concat(SOUTH361.on ? [SOUTH361.shore.wheel] : []), SW = SOUTH361.shore.wake;
   const ground = (x, z) => fin(heightAt(x, z), SEA - 0.4);
   const depth = (x, z) => fin(seaDepth329(x, z), 0);
   const tideU = () => fin(TIDE329.t) / PERIOD;
@@ -610,7 +612,7 @@ export function createLife336(d) {
           im.instanceColor.setUsage(THREE.DynamicDrawUsage);
           root.add(im); CI[k] = im;
         }
-        CR.colonies.forEach((col, ci) => {
+        COLS.forEach((col, ci) => {
           const n = Math.max(1, col.n - (LOW ? 1 : 0)), g0 = ground(col.at[0], col.at[1]);
           for (let i = 0; i < n; i++) {
             let hx = col.at[0], hz = col.at[1];
@@ -763,7 +765,7 @@ export function createLife336(d) {
     d.log?.(`seafin336 潮招き taken (${c.col})`);
   }
   function crabLeave() { if (CI.body) { CI.body.count = 0; CI.claw.count = 0; } }
-  const KC = 16, DC = 12;
+  const KC = 18, DC = 12;
   const BD = { ready: false, nk: 0, nd: 0, tailZ: -0.3, alpha: BI.tilt, failed: '' };
   const IM = { kB: null, kL: null, kR: null, dk: null };
   const WG = { L: { root: new THREE.Vector3(), phi: 0, psi: 0, k: 1, len: 1 }, R: { root: new THREE.Vector3(), phi: 0, psi: 0, k: 1, len: 1 } };
@@ -776,7 +778,7 @@ export function createLife336(d) {
     hopT: 0, delay: 0, upT: 0, dist: 999, px: 0, pz: 0, py: 0, pyaw: 0, dry: true, dryT: 0, dives: 0, vis: false,
     sy: 0, by: 0, dipW: 0, dipN: 0, wy: SEA, chkT: 0, ahead: true, lx: 0, lz: 0 });
   const gulls = [];
-  GU.wheel.forEach((w) => {
+  WHEELS.forEach((w) => {
     const n = LOW ? 1 : GU.wheelN;
     for (let k = 0; k < n; k++) {
       const g = newBird('gull', 'wheel');
@@ -1254,7 +1256,7 @@ export function createLife336(d) {
     clk += dt;
     try {
       track(dt);
-      const at = Number.isFinite(H.x + H.z) && H.x < (H.at ? S6.sleep : S6.wake);
+      const at = Number.isFinite(H.x + H.z) && (H.x < (H.at ? S6.sleep : S6.wake) || (SOUTH361.on && H.x < SW[2] && H.z < (H.at ? SW[1] : SW[0])));
       if (at !== H.at) { H.at = at; if (at) arrive(); else leave(); }
       if (!at) { famIdle(dt); return; }
       famTick(dt);
@@ -1313,7 +1315,7 @@ export function createLife336(d) {
       if (!H.at) { place(-60, 66, -120, 66); track(1 / 60); H.at = true; arrive(); }
       const s = spotNear(Bo.x, Bo.z, 16); return place(s[0], s[1], Bo.x, Bo.z);
     },
-    toCrabs(id) { const col = CR.colonies.find((c) => c.id === id) || CR.colonies[0]; const s = spotNear(col.at[0], col.at[1], 10); return place(s[0], s[1], col.at[0], col.at[1]); },
+    toCrabs(id) { const col = COLS.find((c) => c.id === id) || COLS[0]; const s = spotNear(col.at[0], col.at[1], 10); return place(s[0], s[1], col.at[0], col.at[1]); },
     toGulls() { return place(-182, 17.5, GU.roost[0], GU.roost[1]); },
     toCormorants(south) { return south ? place(-180, -140, -196, -166) : place(-185, 135, -212, 148); },
     toOtter() { return place(-176, -120, OTS.x, OTS.z); },

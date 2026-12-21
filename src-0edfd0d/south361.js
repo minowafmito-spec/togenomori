@@ -5,7 +5,7 @@ import { COAST361, coast361, rocky361, shape361, back361, edge361, tide361 } fro
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 const fin = Number.isFinite, SEED = 361, SEA = -9;
 export const SOUTH361 = {
-  on: CLIFF360.on && !!Q && Q.get('south361') === '1' && !(Q && ['south361', 'sea329', 'look297', 'outer297', 'desert287', 'desert285', 'desert283', 'climb294', 'vert238', 'reach240'].some((k) => Q.get(k) === '0')),
+  on: CLIFF360.on && !(Q && ['south361', 'sea329', 'look297', 'outer297', 'desert287', 'desert285', 'desert283', 'climb294', 'vert238', 'reach240'].some((k) => Q.get(k) === '0')),
   name: '南の森',
   x0: -70, x1: 54, z1: -32,
   water: { x0: -138, x1: 182, z0: -528, z1: -208, deep: [-482, -520, 7] },
@@ -20,6 +20,22 @@ export const SOUTH361 = {
   stacks: [[-59, -229, 3.2, -3.4], [-66, -237, 2.4, -6], [17.5, -254, 2.8, -4.8], [12, -285, 3.6, -2.6], [6, -293, 2.3, -6.2], [11, -341, 4.4, 1.2], [4.5, -351, 2.6, -5.4], [13, -398, 3.5, -3], [20, -447, 4.8, 2.6], [11, -455, 2.8, -5.6]],
   ink: { name: '南 の 森', at: [-18, -112] },
   places: [{ id: 'look361', name: '砂見の崖', at: [57, -86] }, { id: 'beach361', name: '南の浜', at: [-17, -222] }, { id: 'ridge361', name: '馬の背', at: [47, -286] }, { id: 'tip361', name: '二見の鼻', at: [53, -430] }],
+  zones: [
+    { kind: 'deer', centre: [-30, -84], radius: 6, count: 3 },
+    { kind: 'hare', centre: [22, -108], radius: 4, count: 2 },
+    { kind: 'deer', centre: [-52, -128], radius: 5, count: 2 },
+    { kind: 'hare', centre: [-4, -140], radius: 4, count: 1 },
+    { kind: 'pheasant', centre: [-38, -150], radius: 3, count: 2 },
+    { kind: 'fox', centre: [-54, -168], radius: 3, count: 1 },
+    { kind: 'pheasant', centre: [28, -152], radius: 3, count: 2 },
+    { kind: 'heron', centre: [-30, -238], radius: 7, count: 1 },
+    { kind: 'serow', centre: [48, -245], radius: 5, count: 1, homeR: 7 },
+    { kind: 'hare', centre: [49, -300], radius: 4, count: 1 },
+    { kind: 'serow', centre: [47, -352], radius: 5, count: 1, homeR: 7 },
+  ],
+  drop: 1.1,
+  shore: { colony: { id: 'south361', at: [-8, -234], n: 4, r: 4.5 }, wheel: [-22, -262, 13, 7, 12, -22, -270], wake: [-160, -150, 70] },
+  rests: [{ id: 'south361', name: '浜の上の空き地', at: [-23, -177], spot: [-21.6, -177.8], face: [-14, -214] }],
 };
 const S = SOUTH361, B = S.bounds;
 export { edge361 };
@@ -42,6 +58,7 @@ export const passCut361 = (k, x, z, h) => { const w = passW361(x, z); if (!(w > 
 const lineD = (P, x, z) => { let d = 1e9; for (let i = 0; i < P.length - 1; i++) { segDist(x, z, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], wq); if (wq[0] < d) d = wq[0]; } return d; };
 const wq = [0, 0];
 export const wayD361 = (x, z) => { if (!S.on) return 99; let d = 99; for (const P of WAYS361) { const v = lineD(P, x, z); if (v < d) d = v; } return d; };
+export const restD361 = (x, z) => { let d = 99; if (S.on) for (const r of S.rests) d = Math.min(d, Math.hypot(x - r.at[0], z - r.at[1])); return d; };
 export const campWayD361 = (x, z) => (S.on && x > -4 && x < 24 && z < 24 && z > -40 ? lineD(CAMPWAY361, x, z) : 99);
 const EX = 54.0004;
 const bump = (x, z, cx, cz, rx, rz, h) => h * Math.exp(-(((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2));
@@ -84,6 +101,7 @@ export function grove361(x, z, rk = z < -150 ? rocky361(x, z) : 0, C = z < -150 
 }
 function matAt(x, z, h, g) {
   const n = gnoise(SEED, 71, x * 0.16, z * 0.16), near = z < -150, rk = near ? rocky361(x, z) : 0, C = near ? coast361(x, z, rk) : 99;
+  if (restD361(x, z) < 1.9 + 0.3 * n) return MAT.trail;
   if (h > SEA + 0.9 && (C > 46 || rk > 0.5) && wayD361(x, z) < 1.1 + 0.3 * n) return MAT.trail;
   if (C < 64) {
     if (g > 0.78 + 0.12 * n && (rk > 0.2 || h < SEA - 2)) return MAT.rock;
@@ -181,6 +199,7 @@ export function southScatter361(ci, cj) {
       const x = (i + 0.1 + 0.8 * rnd(SEED, stream, i, j)) * gap, z = (j + 0.1 + 0.8 * rnd(SEED, stream + 1, i, j)) * gap;
       if (x < B.x0 + 2 || (z > S.bay - 0.6 && x < S.x0 + 0.6) || z > S.z1 - 0.8 || z < B.z0 + 2) continue;
       if (x > FLANK361.x[0] && z > FLANK361.z[0] && flank361(x, z) > 0.05) continue;
+      if (restD361(x, z) < 3.2) continue;
       P.top = x > 46 ? dist360(x, z) - run360(z) : 99;
       P.rk = z < -150 ? rocky361(x, z) : 0; P.C = z < -150 ? coast361(x, z, P.rk) : 99; P.h = hAt(x, z); P.g = gr(x, z);
       fn(x, z, P, (k) => rnd(SEED, stream + 2 + k, i, j));

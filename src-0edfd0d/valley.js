@@ -9,6 +9,7 @@ import {
   NUSHI211W,
 } from './valley-data.js';
 import { SEA329 } from './sea329.js';
+import { SOUTH361 } from './south361.js';
 import { createNpcs, createDialogue } from './npc.js';
 import { AREA227, AREA227_NPC } from './area227-data.js';
 import { pastBasin230 } from './qa230.js';
@@ -1639,6 +1640,7 @@ export async function buildValley({ scene, assets, world, quality = {}, forestOb
       sh.closePath();
       const geo = new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2);
       if (SEA329.on) { const P = geo.attributes.position; for (let i = 0; i < P.count; i++) if (P.getX(i) < SEA329.x0 + 0.5) P.setX(i, SEA329.x0 + 0.5); geo.computeBoundingSphere(); }
+      if (SOUTH361.on) { const P = geo.attributes.position; for (let i = 0; i < P.count; i++) if (P.getZ(i) < -50) P.setZ(i, -50); geo.computeBoundingSphere(); }
       sk.geometry.dispose(); sk.geometry = geo;
       fit.skirt = true;
     }

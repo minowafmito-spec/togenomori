@@ -6,7 +6,7 @@ const X350 = X292 && CUT350.on;
 import { FACE354 } from './face354.js';
 import { CLIFF360, in360, share360, fan360, land360, wall360 } from './cliff360.js';
 import { SOUTH361 } from './south361.js';
-import { corner361, cornerZ361 } from './coast361.js';
+import { corner361, cornerZ361, cornerK361 } from './coast361.js';
 import { AIR359 } from './air359.js';
 import { SPIRE316, near316, near321, crown316 } from './spire316.js';
 import { OUT297, gateK297, outerOpen297, outerBounds297 } from './land297-run.js';
@@ -656,6 +656,7 @@ export function landK291(x, z, out) {
   out[1] = saltK291(x, z);
   if (out[1] > 0) for (let i = 0; i < F.isles.length; i++) { const f = F.isles[i], d2 = ((x - f[0]) * (x - f[0]) + (z - f[1]) * (z - f[1])) / (f[2] * f[2]); if (d2 < 1.3) { const k = 1 - sstep(0.5, 1.2, d2); out[1] *= 1 - k; out[3] = Math.max(out[3], k * D.south.lag); } }
   { const sw = sstep(D.south.z[0], D.south.z[1], z) * (1 - out[1]) * sstep(0.12, 0.42, 0.5 * (vn(x / 21, z / 21) - 0.5) - swell291(x, z)); if (sw > 0) out[3] = Math.max(out[3], sw * D.south.lag); }
+  if (out[3] > 0 && SOUTH361.on) { const kb = cornerK361(x, z); if (kb > 0) out[3] *= 1 - kb; }
   const M = D.mesa.list;
   for (let i = 0; i < M.length; i++) {
     const m = M[i], dx = x - m.x, dz = z - m.z;

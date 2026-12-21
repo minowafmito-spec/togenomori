@@ -11,7 +11,7 @@ import { RIPPLE358, U358, ripples358, grain358GLSL } from './ripple358.js';
 import { UP358, pan358GLSL } from './pan358.js';
 import { CUT350 } from './cut350.js';
 import { DESERT287 } from './desert287-data.js';
-import { sandGrain287, sandFace287, sandShade287 } from './desert287-glsl.js';
+import { sandGrain287, sandFace287, sandShade287, sandNight365 } from './desert287-glsl.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function rng(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
@@ -26,7 +26,7 @@ export const SAND281 = {
     [300, 70, 5, 5, [1.8, 3.0]], [290, -60, 4, 4, [1.6, 2.6]], [140, 84, 3, 3, [1.2, 2.0]], [178, -88, 4, 4.5, [1.6, 2.8]]],
 };
 const D283 = DESERT283.on, D285 = DESERT285.on, D287 = DESERT287.on;
-const U287 = { uWarm287: { value: 0 }, uDay287: { value: 1 } };
+export const U287 = { uWarm287: { value: 0 }, uDay287: { value: 1 } };
 const lin = (hex) => new THREE.Color(hex);
 const v3 = (c) => `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`;
 export function sandMaterial281(low) {
@@ -163,10 +163,11 @@ ${CUT350.on ? `  // CUT350 a shading normal turned away from the eye takes the s
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.82, vSand281.x);`);
     if (D287) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', sandShade287() + '\n#include <aomap_fragment>');
+    if (D287 && DESERT287.shade.grey > 0) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', sandNight365() + '\n#include <lights_physical_fragment>');
     if (D285) sh.fragmentShader = sandPatch285(sh.fragmentShader, '(1.0 - pan) * (1.0 - 0.75 * lee) * (1.0 - smoothstep(0.12, 0.28, slope)) * smoothstep(0.2, 0.8, ed) * (1.0 - vSand281.z) * (1.0 - smoothstep(0.02, 0.35, vSand281.z * 4.0) * smoothstep(0.05, 0.15, slope)) * (1.0 - smoothstep(' + (RIPPLE358.on ? '0.24, 0.46' : '0.08, 0.2') + ', abs(dot(gN.xz, cw))))', v3(lin(S.pale)));
     if (D287) sh.fragmentShader = sh.fragmentShader.replace('/*285A*/', sandFace287() + '\n  /*285A*/');
   };
-  m.customProgramCacheKey = () => 'sand281-1' + (CUT350.on ? '-350' : '') + (D283 ? '-283' : '') + (D285 ? '-285' : '') + (D287 ? '-287' : '') + (D285 && RIPPLE358.on ? '-358' : '');
+  m.customProgramCacheKey = () => 'sand281-1' + (CUT350.on ? '-350' : '') + (D283 ? '-283' : '') + (D285 ? '-285' : '') + (D287 ? '-287' : '') + (D285 && RIPPLE358.on ? '-358' : '') + (D287 && DESERT287.shade.grey > 0 ? '-365' : '');
   return m;
 }
 export function buildSandGround281({ scene, heightAt, low }) {
@@ -296,6 +297,7 @@ export function desertFrame281(focus, scene, dt, hemi, sun, sky) {
   const want = desertK281(focus.x, focus.z);
   F281.k += (want - F281.k) * Math.min(1, (dt > 0 ? dt : 0.016) * 1.5);
   const k = LIVE359.k = F281.k;
+  if (D283) U287.uDay287.value = dayK283(SKY49_UNIFORMS.uS49Zen.value.z);
   if (k < 0.002) return 0;
   const f = scene.fog;
   if (D283) {

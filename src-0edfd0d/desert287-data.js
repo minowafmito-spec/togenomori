@@ -18,7 +18,7 @@ export const DESERT287 = {
     hiss: { first: 0.16, peak: 0.2, hz: [1700, 5200] },
   },
   plume: { every: 9, n: [110, 56], len: [9, 15], wide: [7, 11], rise: [1.6, 3.4], alpha: 0.5, speed: 7, near: [14, 34], minH: 7.5 },
-  shade: { tint: [1.12, 0.95, 0.8], k: 0.85, bounce: [0.3, 0.19, 0.09], steep: 1.6 },
+  shade: { tint: [1.12, 0.95, 0.8], k: 0.85, bounce: [0.3, 0.19, 0.09], steep: 1.6, night: flag('night365') ? 0.15 : 1, grey: flag('night365') ? 0.7 : 0 },
   grain: { cells: 23, fade: [0.22, 0.5], up: [0.71, 0.63] },
   face: { lines: 0.07, perM: 1.15, along: 0.045 },
   drops: {

@@ -17,7 +17,7 @@ export const CLIFF360 = {
   blocks: { n: 13, scale: [1.5, 3.6], out: [0.6, 7.5], seed: 36001 },
   skin: { ...FACE354, line: [0, 1e-6, 0], amp: [1.6, 5], lean: 4, step: [0.62, 0.55, 0.3, 1.1] },
 };
-CLIFF360.broad = CLIFF360.on && !!Q360 && Q360.get('south361') === '1' && !(Q360 && ['south361', 'sea329', 'look297', 'outer297', 'desert287', 'desert285', 'desert283', 'climb294', 'vert238', 'reach240'].some((k) => Q360.get(k) === '0'));
+CLIFF360.broad = CLIFF360.on && !(Q360 && ['south361', 'sea329', 'look297', 'outer297', 'desert287', 'desert285', 'desert283', 'climb294', 'vert238', 'reach240'].some((k) => Q360.get(k) === '0'));
 if (CLIFF360.broad) CLIFF360.fine[0] = -480;
 let FLANK = () => 0;
 export const flankHost360 = (f) => { FLANK = typeof f === 'function' ? f : () => 0; };

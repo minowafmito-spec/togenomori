@@ -1038,8 +1038,7 @@ export async function createMount238(d) {
       if (S.baulkT <= 0) { S.baulkT = 0; S.avSide = S.avSide > 0 ? -1 : 1; S.avT = H.avoid.flip; S.avFresh = H.avoid.flip; }
     }
     if (S.hold) {
-      const bankRetry = S.riding && H.on && pos.z > 120 && bankRetry238(S, rwx, rwz) &&
-        ground(pos.x, pos.z) <= valleyWaterLevel(pos.z) + 2 && aheadOk(pos.x, pos.z);
+      const bankRetry = S.riding && H.on && bankRetry238(S, rwx, rwz) && aheadOk(pos.x, pos.z);
       if (bankRetry || !(Math.hypot(rwx, rwz) > 0.05) || Math.abs(wrap(Math.atan2(rwx, rwz) - S.holdYaw)) > M.refuse.turn) S.hold = false;
       else S.speed = Math.max(0, S.speed - 22 * dtc - M.accel * dtc);
     }

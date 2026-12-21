@@ -5,7 +5,7 @@ import { VRC238 } from './vert238.js';
 import { OUT297, outerBlocked297 } from './land297-run.js';
 import { fan360, line360 } from './cliff360.js';
 import { cornerS361, CORNER361_Z } from './coast361.js';
-import { SOUTH361, inSouth361, passCut361, southBounds361 } from './south361.js';
+import { SOUTH361, inSouth361, passCut361, passW361, brink361, southBounds361 } from './south361.js';
 import { SEA329, inSea329, inBay329, bankKeep329, seaBlocked329, seaBounds329 } from './sea329.js';
 const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const Q218 = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
@@ -160,7 +160,12 @@ export function free218Blocked(ax, az, bx, bz, hFn, swim = false) {
   }
   const bay = SOUTH361.on && bz < CORNER361_Z && bx > 53.9, rb = rimRise218(bx, bz) * (bay ? 1 - cornerS361(bx, bz) : 1), ra = rimRise218(ax, az) * (bay ? 1 - cornerS361(ax, az) : 1);
   if (rb > 1e-3 || ra > 1e-3) {
-    if (rb > FREE218.rimCap && rb > ra && !VRC238.own) return true;
+    if (OUT297.ride.on && SOUTH361.on && bz < -22 && bz > -440 && ax > 52) {
+      const lb = brink361(bz);
+      if (bx > lb - 1) { if (ax <= brink361(az) - 1) return true; }
+      else if (bx > lb - 3.2) { const hb = hFn(bx, bz); return hb < hFn(lb - 3.2, bz) - 0.6 && hb < hFn(ax, az); }
+    }
+    if (rb > FREE218.rimCap && rb > ra && !VRC238.own && !(OUT297.ride.on && (passW361(bx, bz) > 0.84 || (SOUTH361.on && bz < -22 && bz > -440 && bx > 52 && bx < brink361(bz) + 0.5)))) return true;
     let ha = hFn(ax, az); const hb = hFn(bx, bz);
     if (VRC238.own && VRC238.feetY > ha) ha = VRC238.feetY;
     if (hb - ha > (VRC238.grade > 0 ? VRC238.grade : FREE218.slopeBlock) * d + FREE218.slopeTol * Math.min(1, d / 0.08)) return true;

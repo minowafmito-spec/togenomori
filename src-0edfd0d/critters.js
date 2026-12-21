@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { heightAt as worldHeight, brook65At, LAYOUT, FREE218, lakeDepthAt218, walkBounds218 } from './world.js';
 import { free218Blocked } from './free218.js';
+import { SOUTH361 } from './south361.js';
 import { FIX252, blow252, small252 } from './fix252.js';
 import { FIX256, small256, beach256, paddleBlow256, bearBluff256 } from './fix256.js';
 import { NUSHI211W, NPCS } from './valley-data.js';
@@ -1751,6 +1752,10 @@ function integrate(c, K, dt) {
   const free = (K.flier && c.air) || K.swim;
   if (FREE218.on && c.z < 109 && !free && free218Blocked(x0, z0, c.x, c.z, S.ground)) { c.x = x0; c.z = z0; }
   if (S.walk && c.z > 108 && !(K.flier && c.air) && !S.walk(c.x, c.z, 0) && S.walk(x0, z0, 0)) { c.x = x0; c.z = z0; }
+  if (SOUTH361.on && c.z < SOUTH361.z1 && c.x < SOUTH361.x1 + 16 && !free && (c.x !== x0 || c.z !== z0)) {
+    const sx = c.x - x0, sz = c.z - z0, sd = Math.hypot(sx, sz);
+    if (sd > 1e-5 && S.ground(x0, z0) - S.ground(x0 + sx / sd, z0 + sz / sd) > SOUTH361.drop) { c.x = x0; c.z = z0; }
+  }
   if (K.swim) {
     let w = S.water(c.x, c.z);
     if (!c.air && !(w > K.minDepth) && c.wd > K.minDepth) { c.x = x0; c.z = z0; w = c.wd; }
@@ -2356,7 +2361,7 @@ export async function makeCritters(env) {
   { const w1 = S.water; S.water = (x, z) => (z < -300 && x < 300 ? springDepth302(x, z, worldHeight(x, z)) : w1(x, z)); }
   if (LIFE309.on) S.l9 = createLife309({ P, ground: (x, z) => S.ground(x, z), water: (x, z) => S.water(x, z), blocked: (x, z, r) => blocked(x, z, r),
     bar: (x, z) => atHome299(x, z, LAYOUT.gateZ + 3) || (!!S.walk && z > 108 && x < OUT297.x0 && !S.walk(x, z, 0)) || (!!S.bounds && (x < S.bounds.minX + 1 || x > S.bounds.maxX - 1 || z < S.bounds.minZ + 1 || z > S.bounds.maxZ - 1)),
-    fresh: (y, x) => !((x > OUT297.x0 || (SEA329.on && x < SEA329.vx)) && y < OUT297.sea + 0.08), outer: (x) => OUT297.on && x > OUT297.x0, packs: () => S.packs, go, face, stop, set, settle, rnd, burst: (...a) => S.env.burst(...a), sound: (...a) => S.env.sound(...a), log: (t) => S.env.log(t) });
+    fresh: (y, x, z) => !((x > OUT297.x0 || (SEA329.on && (x < SEA329.vx || inSea329(x, z)))) && y < OUT297.sea + 0.08), outer: (x) => OUT297.on && x > OUT297.x0, packs: () => S.packs, go, face, stop, set, settle, rnd, burst: (...a) => S.env.burst(...a), sound: (...a) => S.env.sound(...a), log: (t) => S.env.log(t) });
   if (WOLF310.on) S.w10 = createWolf310({ P, ground: (x, z) => S.ground(x, z), water: (x, z) => S.water(x, z), blocked: (x, z, r) => blocked(x, z, r),
     bar: (x, z) => atHome299(x, z, LAYOUT.gateZ + 3) || (!!S.walk && z > 108 && x < OUT297.x0 && !S.walk(x, z, 0)),
     outer: (x) => OUT297.on && x > OUT297.x0, go, face, sound: (...a) => S.env.sound(...a), log: (t) => S.env.log(t), now: () => performance.now() });
@@ -2367,6 +2372,7 @@ export async function makeCritters(env) {
   if (loads.length) await Promise.all(loads);
   if (zones) e.log('critters: zones ' + loadZones(zones));
   if (WILD218.on) e.log('critters: wildlife zones ' + loadZones(WILD218_ZONES));
+  if (WILD218.on && SOUTH361.on) e.log('critters: the south land\'s zones ' + loadZones(SOUTH361.zones.filter((z) => WILD219.on || !W219_KINDS.includes(z.kind))));
   if (WILD219.on) {
     e.log('critters: WILD219 zones ' + loadZones(WILD219_ZONES));
     S.amb = makeAmbient219({ scene: e.scene, log: e.log, sound: e.sound, burst: e.burst, ground: S.ground, water: S.water, dusk: duskK219, walk: (x, z) => !S.walk || S.walk(x, z, 0), warm: e.warm, warmWait: e.warmWait });
