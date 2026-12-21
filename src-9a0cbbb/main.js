@@ -1,3 +1,4 @@
+import './net370.js';
 import * as THREE from 'three';
 import { loadAssets, part } from './assets.js';
 import { buildWorld, LAYOUT, heightAt, CAM_FOLIAGE, SIGN74, brook65At, resolveCircle, walkBounds218, lakeDepthAt218, WADE65 } from './world.js';
