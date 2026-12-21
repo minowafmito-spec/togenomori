@@ -34,6 +34,7 @@ import { ROOT320, rootSink320 } from './root320.js';
 import { TREE346, build346, broad346 } from './tree346.js';
 import { DOOR321 } from './spire316.js';
 import { CLIMB294, thornPath294, thornPoints294 } from './climb294.js';
+import { ridgeSide373 } from './ridge373.js';
 import { TREE327 } from './tree327.js';
 import { OAK328, oakHead328, oakMain328, openCrown328, dropFloating328 } from './oak328.js';
 import { see299 } from './see299.js';
@@ -15939,8 +15940,9 @@ export function resolveCircle(pos, radius, colliders, hunterCopy = false) {
       if (wading && !free238) {
         const L = WADE65.last;
         const sea9 = inSea329(pos.x, pos.z) || inSea329(L.x, L.z);
-        if (pos.z < 109.5 || L.z < 109.5 || sea9) free218Step(pos, L.x, L.z, heightAt, SWIM238.on);
-        if (!VALLEY.off && !sea9) valleyStep(pos, L);
+        const des9 = ridgeSide373(pos.x) || ridgeSide373(L.x);
+        if (pos.z < 109.5 || L.z < 109.5 || sea9 || des9) free218Step(pos, L.x, L.z, heightAt, SWIM238.on);
+        if (!VALLEY.off && !sea9 && !des9) valleyStep(pos, L);
       }
       const hb = free218Bounds(pos.z, HB218, !!VALLEY.off, pos.x);
       pos.x = Math.max(hb.minX, Math.min(hb.maxX, pos.x));

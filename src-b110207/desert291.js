@@ -7,6 +7,7 @@ import { FACE354 } from './face354.js';
 import { CLIFF360, in360, share360, fan360, land360, wall360 } from './cliff360.js';
 import { SOUTH361 } from './south361.js';
 import { corner361, cornerZ361, cornerK361, EDGE362 } from './coast361.js';
+import { RIDGE373, northZ373, ridgeOpen373 } from './ridge373.js';
 import { AIR359 } from './air359.js';
 import { SPIRE316, near316, near321, crown316 } from './spire316.js';
 import { OUT297, gateK297, outerOpen297, outerBounds297 } from './land297-run.js';
@@ -277,6 +278,7 @@ export function rock291(x, z, pad = 3) {
   if (e < pad) return true;
   return e < D.ramp.len + 4 && rampT291(x, z, e, pad) < 1;
 }
+if (!DESERT291.on) RIDGE373.on = false;
 export function rimDes291(x, z, all = false, old = false) {
   const D = DESERT291;
   if (!D.on) return rimDes281(x, z);
@@ -320,7 +322,7 @@ export function desertBounds291(out, x, z) {
   const D = DESERT291;
   if (!D.on || !Number.isFinite(x + z)) return desertBounds281(out);
   const A = D.walk;
-  out.minX = A.x0 - 3; out.maxX = A.x1; out.minZ = A.cut.z; out.maxZ = A.z1;
+  out.minX = A.x0 - 3; out.maxX = A.x1; out.minZ = A.cut.z; out.maxZ = RIDGE373.on ? northZ373(x) : A.z1;
   if (SOUTH361.on) out.minZ = cornerZ361(x); else if (z < A.cut.z) { out.minX = A.cut.x; out.minZ = A.z0; } else if (x >= A.cut.x) out.minZ = A.z0;
   if (OUT297.on) outerBounds297(out, x, z);
   return out;
@@ -736,7 +738,7 @@ export function wall292(x, z, h, out) {
 }
 export function zone291(x, z) {
   const D = DESERT291;
-  if (!D.on || !desertOpen291(x, z)) return '';
+  if (!D.on || !(desertOpen291(x, z) || ridgeOpen373(x, z))) return '';
   if (z >= D.walk.cut.z) return x > (D.sea.from[0] + D.sea.from[1]) / 2 ? 'sea' : 'dune';
   if (mesaAt291(x, z)) return 'mesa';
   if (z < -240 && x > 170 && hollowD291(x, z) < 0) return Math.hypot(x - D.spring.x, z - D.spring.z) < D.spring.rMax + 1 ? 'spring' : 'wadi';
@@ -765,6 +767,7 @@ for (const s of DESERT291.spots) {
   DESERT291.places.push({ id: s.id, name: s.name, at: s.at, text: s.text });
 }
 if (EDGE362.on) DESERT291.places.push(...EDGE362.places);
+if (RIDGE373.on) DESERT291.places.push(RIDGE373.place);
 export function poi291() {
   const D = DESERT291, F = D.feat, o = [];
   const add = (id, kind, x, z, r = 0) => o.push({ id, kind, x, z, r });

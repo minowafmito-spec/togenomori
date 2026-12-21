@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { card340, cardMesh340 } from './area229.js';
+import { RIDGE373 } from './ridge373.js';
+import { DESERT291 } from './desert291.js';
+import { RIM287 } from './wide281.js';
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const FAR340 = {
   on: !/[?&](bug340|far340)=0\b/.test(Q),
@@ -28,6 +31,17 @@ export function vnoise340(x, z) {
   return (a + (b - a) * su) * (1 - sv) + (c + (d - c) * su) * sv;
 }
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+export function apronEdge373(z, heightAt) {
+  const L = DESERT291.lat, P = RIM287, st = L.st, zEnd = L.z0 + (L.nz - 1) * st, x = L.x0 + Math.ceil((RIDGE373.apronX[1] - L.x0) / st - 1e-6) * st;
+  let z0 = zEnd - 5 * st, y0 = fin(heightAt(x, z0));
+  if (!(z > z0)) return y0;
+  for (let a = 4; a >= 0; a--) {
+    const zt = zEnd - a * st, z1 = zt + P.apronRise + (P.apron - P.apronRise) * (4 - a) / 4, y1 = Math.max(fin(heightAt(x, zt)), P.apronH);
+    if (z <= z1) return y0 + (y1 - y0) * (z - z0) / (z1 - z0);
+    z0 = z1; y0 = y1;
+  }
+  return y0;
+}
 export function far340H(x, z, heightAt) {
   const F = FAR340, low = fin(heightAt(Math.max(x, F.lip[1] + 1.6), z));
   let h;
@@ -38,6 +52,10 @@ export function far340H(x, z, heightAt) {
     const land = x > F.lip[1] + 1.6 ? fin(heightAt(x, z), low) : low;
     h = top + (land - top) * s;
     if (x < F.top) h -= F.tuck;
+  }
+  if (RIDGE373.on && DESERT291.on && RIM287.apron && x > RIDGE373.blend[0]) {
+    const e = apronEdge373(z, heightAt), last = F.cols[F.cols.length - 1];
+    h = x > last + 0.01 ? e - RIDGE373.under[1] : h + (e - RIDGE373.under[0] - h) * sstep(RIDGE373.blend[0], RIDGE373.blend[1], x);
   }
   if (z < F.desert) h -= 0.35 * (1 - sstep(F.desert - 1, F.desert, z));
   return h;
@@ -84,7 +102,8 @@ export function buildFar340(d) {
   const t0 = performance.now(), { scene, heightAt, assets, renderer } = d, low = !!d.low;
   const root = new THREE.Group(); root.name = 'Far340 West Land';
   const vg = scene.getObjectByName('Valley ground'), gmat = vg && vg.material && !Array.isArray(vg.material) ? vg.material : null;
-  const C = F.cols, nc = C.length, nr = Math.floor((F.z1 - F.z0) / F.st) + 1, nv = nc * nr;
+  const C = RIDGE373.on && DESERT291.on && RIM287.apron ? F.cols.concat(RIDGE373.tuck) : F.cols;
+  const nc = C.length, nr = Math.floor((F.z1 - F.z0) / F.st) + 1, nv = nc * nr;
   const H = new Float32Array(nv);
   for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) H[r * nc + c] = far340H(C[c], F.z0 + r * F.st, heightAt);
   const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), aV = new Float32Array(nv * 4), aF = new Float32Array(nv), aT = new Float32Array(nv * 2), aZ = new Float32Array(nv * 4), aL = new Float32Array(nv), col = new Float32Array(nv * 3);
@@ -130,10 +149,11 @@ export function buildFar340(d) {
       const wd = vnoise340(x9 * 0.017 + 4.4, z9 * 0.017 + 1.9) * 0.75 + vnoise340(x9 * 0.06, z9 * 0.06 + 8.0) * 0.25;
       if (wd < W.wood || u > 0.55 + (wd - W.wood) * 1.6 || slopeAt(x9, z9) > W.slope) continue;
       const s = W.s[0] + (W.s[1] - W.s[0]) * sv, p = [x9, hAt(x9, z9) - 0.25, z9, yw * 6.2832, s];
-      (kp < W.pine ? (cards ? cp : tp) : (cards ? cb : tb)).push(p);
+      const card = cards && !(RIDGE373.on && z9 < F.z0 + RIDGE373.woodNear);
+      (kp < W.pine ? (card ? cp : tp) : (card ? cb : tb)).push(p);
     }
   };
-  put(W.cardX, C[nc - 1] - 2, W.step, true);
+  put(W.cardX, F.cols[F.cols.length - 1] - 2, W.step, true);
   put(W.treeX, W.cardX, W.stepT, false);
   const ca = pine ? cardMesh340(pine, cp, 0, 0, 0, 'Far340 Cards Pine') : null, cbm = birch ? cardMesh340(birch, cb, 0, 0, 0, 'Far340 Cards Birch') : null;
   if (ca) root.add(ca);

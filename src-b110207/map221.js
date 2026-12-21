@@ -7,6 +7,7 @@ import { HEAD348, rim348 } from './head348.js';
 import { SOUTH361, WAYS361, CAMPWAY361, brink361, southLand361 } from './south361.js';
 import { SEA329, STACKS329, WAYS329, inSea329, seaH329, seaLand329, edge329 } from './sea329.js';
 import { CLIMB294, thornIn294 } from './climb294.js';
+import { ridgeOpen373 } from './ridge373.js';
 import { VALLEY, ROUTE, NPCS, valleyReach, valleyGrid, valleyWaterLevel } from './valley-data.js';
 import { FIELD218_PLACES, restKey, forgeKey } from './field218-data.js';
 import { ITEMS } from './rules.js';
@@ -237,6 +238,7 @@ export function createMap221(d) {
       return Math.max(s / 2 - 1, top8(x, z));
     }
     if (DESERT291.on && des && rock291(x, z, 1) && Math.max(Math.abs(heightAt(x + 0.7, z) - heightAt(x - 0.7, z)), Math.abs(heightAt(x, z + 0.7) - heightAt(x, z - 0.7))) > 1.4) return -1;
+    if (des && ridgeOpen373(x, z, 1)) return 0.6;
     if (FREE218.on && CLIMB294.on && rimDes291(x, z) < 0.05 && !(WIDE281.on && x > WIDE281.back[1] + 0.5)
       && thornIn294(x, z, FREE218.clamp, FREE218.ridge, { on: WIDE281.on, x0: WIDE281.x0, back: WIDE281.back, maxZ: WIDE281.walk.z1 })) return Math.max(0.6, 0.9 - rimRise218(x, z));
     if (FREE218.on) return free218Open(x, z, 1) ? 0.9 - rimRise218(x, z) : Math.min(-1, 0.9 - rimRise218(x, z));

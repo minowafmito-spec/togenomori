@@ -128,6 +128,8 @@ import { createStory223 } from './story223.js';
 import { createArea227 } from './area227.js';
 import { card340, cardMesh340 } from './area229.js';
 import { buildFar340 } from './far340.js';
+import { ridgeOpen373, ridgeSide373 } from './ridge373.js';
+import { buildRidge373 } from './ridge373-view.js';
 import { AREA227_ICONS, AREA227_ITEMS, GAMA_IDS, hiddenArea227, area227State } from './area227-data.js';
 import { createTrap264 } from './trap264.js';
 import { TRAP264, TRAP264_IDS, TRAP264_ICONS, trap264State } from './trap264-data.js';
@@ -874,7 +876,7 @@ function removeLootItem(it) {
 }
 function resolveLootSpot(p) {
   const b = walkBounds218();
-  if (!(p.z > b.maxZ + 1) && !desertOpen291(p.x, p.z) && !inSea329(p.x, p.z) && !climb361(p.x, p.z)) {
+  if (!(p.z > b.maxZ + 1) && !desertOpen291(p.x, p.z) && !ridgeOpen373(p.x, p.z, 1) && !inSea329(p.x, p.z) && !climb361(p.x, p.z)) {
     p.x = Math.max(b.minX + 1.5, Math.min(b.maxX - 1.5, p.x));
     p.z = Math.max(b.minZ + 1.5, Math.min(b.maxZ - 1.5, p.z));
   }
@@ -2845,8 +2847,8 @@ const HB238 = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
 function env238Of() {
   return {
     h: heightAt, cols: world.colliders,
-    blocked: (ax, az, bx, bz) => (az < 109.5 || bz < 109.5 || inSea329(bx, bz) || inSea329(ax, az)) && free218Blocked(ax, az, bx, bz, heightAt, REACH240.on && SWIM238.on),
-    climbable: (x, z) => inSea329(x, z) || climb361(x, z) || (z > LAYOUT.gateZ + 2 || (DESERT291.on && x > 140) || (CLIMB294.on && !camp294(x, z))) && (z > 108 ? ((REACH240.on && z > AREA227.carveZ) || valleyWall238(x, z) < 0.3) && !face245(x, z) : CLIMB294.on ? rimDes291(x, z) < 0.05 : rimRise218(x, z) < 0.05),
+    blocked: (ax, az, bx, bz) => (az < 109.5 || bz < 109.5 || inSea329(bx, bz) || inSea329(ax, az) || ridgeSide373(bx) || ridgeSide373(ax)) && free218Blocked(ax, az, bx, bz, heightAt, REACH240.on && SWIM238.on),
+    climbable: (x, z) => inSea329(x, z) || climb361(x, z) || ridgeOpen373(x, z, 1.5) || (z > LAYOUT.gateZ + 2 || (DESERT291.on && x > 140) || (CLIMB294.on && !camp294(x, z))) && (z > 108 ? ((REACH240.on && z > AREA227.carveZ) || valleyWall238(x, z) < 0.3) && !face245(x, z) : CLIMB294.on ? rimDes291(x, z) < 0.05 : rimRise218(x, z) < 0.05),
     refuses: CLIMB294.on ? refuses294 : null, wet: CLIMB294.on ? () => wx.target === 'rain' : null,
     camp: CLIMB294.on ? camp294 : null,
     reach: REACH240.on ? reachAt245 : null,
@@ -2866,7 +2868,7 @@ function refuses294(ax, az, bx, bz, grade) {
   const g0 = VRC238.grade, o0 = VRC238.own;
   VRC238.grade = grade; VRC238.own = true;
   let no = false;
-  try { const sea9 = inSea329(bx, bz) || inSea329(ax, az); no = ((az < 109.5 || bz < 109.5 || sea9) && free218Blocked(ax, az, bx, bz, heightAt, true)) || (!!valley && !sea9 && valleySteep294(ax, az, bx, bz)); } finally { VRC238.grade = g0; VRC238.own = o0; }
+  try { const sea9 = inSea329(bx, bz) || inSea329(ax, az), des9 = ridgeSide373(bx) || ridgeSide373(ax); no = ((az < 109.5 || bz < 109.5 || sea9 || des9) && free218Blocked(ax, az, bx, bz, heightAt, true)) || (!!valley && !sea9 && !des9 && valleySteep294(ax, az, bx, bz)); } finally { VRC238.grade = g0; VRC238.own = o0; }
   return no;
 }
 const T294 = { S: treedState294(), hit: false, struck: false, pin: false, deaf: false, to: [0, 0], go: new THREE.Vector3(), boltT: 0 };
@@ -2966,7 +2968,7 @@ function vertEvent238(e) {
   if (e.type === 'mantle238' && e.catch) sfx.step(0.2);
   if (e.type === 'wall239') {
     if (face245(e.x, e.z) || face245(p.x + Math.sin(hunter.facing) * 0.7, p.z + Math.cos(hunter.facing) * 0.7)) { toast238(CRAG245.hand[0], CRAG245.hand[1]); sfx.scrape180(0.12); log('crag245 hand hint'); }
-    else if (e.z > 108 && valleyWall238(e.x, e.z) >= 0.3) { toast238(MOVE239.wall.title, MOVE239.wall.sub); sfx.scrape180(0.12); log('move239 wall hint at ' + e.x.toFixed(1) + ', ' + e.z.toFixed(1)); }
+    else if (e.z > 108 && !ridgeSide373(e.x) && valleyWall238(e.x, e.z) >= 0.3) { toast238(MOVE239.wall.title, MOVE239.wall.sub); sfx.scrape180(0.12); log('move239 wall hint at ' + e.x.toFixed(1) + ', ' + e.z.toFixed(1)); }
     return;
   }
   if (e.type === 'jump238') {
@@ -3275,6 +3277,7 @@ function reach240Build() {
 }
 function reach240At(x, z) {
   if (climb361(x, z)) return Infinity;
+  if (ridgeOpen373(x, z, 1.5)) return Infinity;
   if (CLIMB294.on && (!(z > 108.5) || !valley)) return rimDes291(x, z) < 0.05 ? Infinity : -Infinity;
   if (!(z > 108.5) || !valley) return rimRise218(x, z) < FREE218.rimCap ? Infinity : -Infinity;
   if (!R240.built) reach240Build();
@@ -6890,6 +6893,7 @@ async function prewarmCraft134() {
       if (area227) area227.chain(hunt170);
     } catch (e) { area227 = null; console.warn('[area227] not built: ' + (e && e.message)); }
     try { buildFar340({ scene, heightAt, renderer, assets, low: QUALITY.level === 'low' }); } catch (e) { console.warn('[far340] not built: ' + (e && e.message)); }
+    try { buildRidge373({ scene, heightAt, renderer, assets, colliders: world.colliders, low: QUALITY.level === 'low' }); } catch (e) { console.warn('[ridge373] not built: ' + (e && e.message)); }
     if (AIR359.on) {
       try {
         cull359 = makeCull359(scene);

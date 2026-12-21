@@ -19,6 +19,7 @@ import { WIDE281 } from './wide281.js';
 import { DESERT291 } from './desert291.js';
 import { SEA329 } from './sea329.js';
 import { SOUTH361 } from './south361.js';
+import { RIDGE373 } from './ridge373.js';
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 export const MAP221 = {
   on: !(Q && Q.get('map221') === '0'),
@@ -47,6 +48,7 @@ if (MAP221.sea) { const V = MAP221.view, A = MAP221.sea; MAP221.view = { x0: A.x
 MAP221.south = SOUTH361.on && MAP221.sea ? { x0: -140, x1: 56, z0: -482, z1: -34 } : null;
 MAP221.strip = MAP221.south ? { x0: 56, x1: MAP221.far.x1, z0: -482, z1: MAP221.far.z0 } : null;
 if (MAP221.south) { const V = MAP221.view; MAP221.view = { x0: V.x0, x1: V.x1, z0: Math.min(V.z0, MAP221.south.z0), z1: V.z1 }; }
+MAP221.ridge = RIDGE373.on && MAP221.strip ? { x0: 68, x1: MAP221.far.x1, z0: 122, z1: 158 } : null;
 MAP221.openR = 14;
 export const FOG_N1 = FOG_N0 + FOG_WX * FOG_WZ;
 export const FOG_FX = MAP221.far ? Math.ceil((MAP221.far.x1 - MAP221.far.x0) / MAP221.cell) : 0;
@@ -60,7 +62,10 @@ export const FOG_UZ = MAP221.south ? Math.ceil((MAP221.south.z1 - MAP221.south.z
 export const FOG_N4 = FOG_N3 + FOG_UX * FOG_UZ;
 export const FOG_PX = MAP221.strip ? Math.ceil((MAP221.strip.x1 - MAP221.strip.x0) / MAP221.cell) : 0;
 export const FOG_PZ = MAP221.strip ? Math.ceil((MAP221.strip.z1 - MAP221.strip.z0) / MAP221.cell) : 0;
-export const FOG_N = FOG_N4 + FOG_PX * FOG_PZ;
+export const FOG_N5 = FOG_N4 + FOG_PX * FOG_PZ;
+export const FOG_RX = MAP221.ridge ? Math.ceil((MAP221.ridge.x1 - MAP221.ridge.x0) / MAP221.cell) : 0;
+export const FOG_RZ = MAP221.ridge ? Math.ceil((MAP221.ridge.z1 - MAP221.ridge.z0) / MAP221.cell) : 0;
+export const FOG_N = FOG_N5 + FOG_RX * FOG_RZ;
 const FOG_BYTES = Math.ceil(FOG_N / 8);
 const MAX_COORD = 2048, MAX_COUNT = 9999;
 export const fogNew = () => new Uint8Array(FOG_BYTES);
@@ -88,7 +93,11 @@ function fogSouth(x, z) {
   const C = MAP221.cell, a = Math.floor((x - U.x0) / C), b = Math.floor((z - U.z0) / C);
   if (!(a < 0 || b < 0 || a >= FOG_UX || b >= FOG_UZ)) return FOG_N3 + b * FOG_UX + a;
   const P = MAP221.strip, a2 = Math.floor((x - P.x0) / C), b2 = Math.floor((z - P.z0) / C);
-  return a2 < 0 || b2 < 0 || a2 >= FOG_PX || b2 >= FOG_PZ ? -1 : FOG_N4 + b2 * FOG_PX + a2;
+  if (!(a2 < 0 || b2 < 0 || a2 >= FOG_PX || b2 >= FOG_PZ)) return FOG_N4 + b2 * FOG_PX + a2;
+  const R = MAP221.ridge;
+  if (!R) return -1;
+  const a3 = Math.floor((x - R.x0) / C), b3 = Math.floor((z - R.z0) / C);
+  return a3 < 0 || b3 < 0 || a3 >= FOG_RX || b3 >= FOG_RZ ? -1 : FOG_N5 + b3 * FOG_RX + a3;
 }
 export const fogHas = (bits, k) => k >= 0 && k < FOG_N && (bits[k >> 3] & (1 << (k & 7))) !== 0;
 function revealIn(bits, W, nx, nz, base, x, z, r) {
@@ -121,6 +130,8 @@ export function fogReveal(bits, x, z, r = MAP221.reveal) {
   if (U && x - r < U.x1 && z - r < U.z1) n += revealIn(bits, U, FOG_UX, FOG_UZ, FOG_N3, x, z, r);
   const P = MAP221.strip;
   if (P && x + r > P.x0 && z - r < P.z1) n += revealIn(bits, P, FOG_PX, FOG_PZ, FOG_N4, x, z, r);
+  const R = MAP221.ridge;
+  if (R && x + r > R.x0 && z + r > R.z0 && z - r < R.z1) n += revealIn(bits, R, FOG_RX, FOG_RZ, FOG_N5, x, z, r);
   return n;
 }
 export function fogCount(bits) {

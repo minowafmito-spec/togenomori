@@ -11,6 +11,7 @@ import { DESERT291, rimDes291, landK291, rock291, saltK291, hollowD291, mesaU291
 import { CLIFF360, in360, rock360, blocks360, wall360, top360, brink360 } from './cliff360.js';
 import { SOUTH361, flank361 } from './south361.js';
 import { EDGE362, apron361, cornerS361 } from './coast361.js';
+import { RIDGE373 } from './ridge373.js';
 import { DESERT292 } from './desert292.js';
 import { sandPatch292, wallN292, dress292, beaconMesa292, ROCK300 } from './desert292-view.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -171,7 +172,7 @@ export function buildSandGround291({ scene, heightAt, low }) {
   const group = new THREE.Group(); group.name = 'desert291-sand';
   const inForest = (x, z) => x < W.seam - 1e-6 && z > -32 + 1e-6 && z < 108 - 1e-6;
   const AP = P.apron ? 4 : 0;
-  const AX340 = !/[?&](bug340|far340)=0\b/.test(typeof location !== 'undefined' ? location.search : '') ? [292, 322] : P.apronX;
+  const AX340 = !/[?&](bug340|far340)=0\b/.test(typeof location !== 'undefined' ? location.search : '') ? (RIDGE373.on ? RIDGE373.apronX : [292, 322]) : P.apronX;
   const apronT = (a) => (a > AP ? -1 : (AP - a) / AP);
   const apronOut = (t) => (t < 0 ? 0 : P.apronRise + (P.apron - P.apronRise) * t);
   const lk = [0, 0, 0, 0], e = 0.5;
@@ -202,7 +203,7 @@ export function buildSandGround291({ scene, heightAt, low }) {
         const xm = tx0 + (i + s * 0.5) * st, zm = tz0 + (j + s * 0.5) * st;
         if (xm >= W.back[1]) return true;
         if (AIR359.on && zm < W.z0) return true;
-        if (zm < W.z0 || zm > W.z1) return false;
+        if (zm < W.z0 || (zm > W.z1 && !RIDGE373.on)) return false;
         if (s === 1 && rock360(xm, zm)) return true;
         return !(inForest(xm, zm) && xm < W.seam - 12);
       };

@@ -5,17 +5,18 @@ const drop = (S, rest) => { S.b = null; S.run = 0; S.t = 0; S.flips = 0; if (res
 const NEED = [0, 0], BODY = [null, null];
 function choose(S, x, z, y, wx, wz, cols, only) {
   const W = WEDGE299;
-  let touch = 0;
+  let touch = 0, edge = 0;
   NEED[0] = NEED[1] = -1e9; BODY[0] = BODY[1] = null;
   for (let i = 0; i < cols.length; i++) {
     const c = cols[i], ex = c.x - x, ez = c.z - z, R = c.r + W.body, far = R + W.touch;
     if (!(ex * ex + ez * ez < far * far) || (c.top !== undefined && c.top < y + 0.35)) continue;
     touch++;
+    if (c.thorn294 || c.edge294) edge++;
     const l = -ex * wz + ez * wx;
     if (l + R > NEED[0]) { NEED[0] = l + R; BODY[0] = c; }
     if (R - l > NEED[1]) { NEED[1] = R - l; BODY[1] = c; }
   }
-  if (touch < 2) return false;
+  if (touch < 2 || edge > 1) return false;
   const k = only ? (only > 0 ? 0 : 1) : NEED[0] <= NEED[1] ? 0 : 1, c = BODY[k];
   S.b = c; S.side = k ? -1 : 1; S.run = 0; S.t = 0; S.wx = wx; S.wz = wz;
   const ux = x - c.x, uz = z - c.z;

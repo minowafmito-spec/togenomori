@@ -26,6 +26,7 @@ import { SWIM238 } from './swim238.js';
 import { GORGE251 } from './gorge251.js';
 import { load251, dressValley251, pushGlsl251 } from './gorge251-view.js';
 import { HEAD348 } from './head348.js';
+import { ridgeSide373 } from './ridge373.js';
 import { PERF252 } from './perf252.js';
 import { PERF253 } from './perf253.js';
 import { cull253 } from './perf253-view.js';
@@ -3440,7 +3441,7 @@ export async function buildValley({ scene, assets, world, quality = {}, forestOb
       }
       if (!H) return;
       const hz = H.pos.z;
-      const surf = hz > VALLEY.z0 ? valleySurface(H.pos.x, hz) : '';
+      const surf = hz > VALLEY.z0 && !ridgeSide373(H.pos.x) ? valleySurface(H.pos.x, hz) : '';
       STEP164.kind = surf; STEP164.depth = surf === 'water' ? valleyDepth(H.pos.x, hz) : 0;
       VSTEP.roll = H.state === 'dodge';
       if (surf === 'water' && H.speed > 0.6 && !SWIM238.live) {

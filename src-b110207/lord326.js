@@ -19,6 +19,7 @@ import { funnelVertex326, funnelFragment326 } from './lord326-glsl.js';
 import { SUNA_SFX } from './desert285-audio.js';
 import { FEET316 } from './spire316.js';
 import { desertOpen291 } from './desert291.js';
+import { ridgeOpen373 } from './ridge373.js';
 import { LORD326, LORD326_IDS, LORD326_SOURCE, drops326, clean326, radius326, arc326, pick326, pull326, onRock326, face326, dropSpots326 } from './lord326-data.js';
 if (LORD326.on) Object.assign(SOURCE, LORD326_SOURCE);
 const TAU = Math.PI * 2;
@@ -581,7 +582,7 @@ export async function createLord326(d) {
   function tick(dt) {
     st.clock += dt;
     const h = hunter, far = homeD(h.pos.x, h.pos.z);
-    const shod = !!(G.desert283 && G.desert283.shoes) && desertOpen291(h.pos.x, h.pos.z); FEET316.v = shod ? T.shoes.pace : 1; FEET316.s = shod ? T.shoes.breath : 1;
+    const shod = !!(G.desert283 && G.desert283.shoes) && (desertOpen291(h.pos.x, h.pos.z) || ridgeOpen373(h.pos.x, h.pos.z, 1)); FEET316.v = shod ? T.shoes.pace : 1; FEET316.s = shod ? T.shoes.breath : 1;
     const on = far < 260 || S.engaged;
     if (!on) { if (root.visible) { root.visible = furrow.visible = whirl.visible = false; } if (S.state !== 'roam' && S.state !== 'dead') reset(false); st.wasDead = h.state === 'dead'; fight223('lord', false); return; }
     root.visible = true;
