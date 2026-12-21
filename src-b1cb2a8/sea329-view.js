@@ -10,7 +10,7 @@ import { layTops348 } from './head348-view.js';
 import { NORTH349 } from './north349.js';
 import { layNorth349, northMaps349 } from './north349-view.js';
 import { SOUTH361 } from './south361.js';
-import { COAST361, SEAM361 } from './coast361.js';
+import { COAST361, SEAM361, EDGE362 } from './coast361.js';
 import { southSea361 } from './south361-sea.js';
 import { air360 } from './cliff360.js';
 import { AIR359, lens359 } from './air359.js';
@@ -294,10 +294,10 @@ export function createSea329({ scene, assets, colliders, low, renderer, lens = n
     view.water297.position.y = dy;
     const k = view.frame(dt, focus, camera, sc);
     let top = 0;
-    if (SOUTH361.on && camera && focus.z < -60 && focus.x > -84 && focus.x < 300) {
+    if (SOUTH361.on && camera && focus.z < -60 && focus.x > -84 && focus.x < (EDGE362.on && focus.z < -330 ? 760 : 300)) {
       const w = Math.max(AIR359.on ? lens359(air360(focus.x, focus.z)) : 300, 300 + (SEA329.far - 300) * host.farK(focus.x, focus.z));
       if (Math.abs(camera.far - w) > 0.5) { camera.far = w; camera.updateProjectionMatrix(); }
-      top = sstep(36, 48, focus.x) * (1 - (focus.z < -330 ? sstep(160, 240, focus.x) : sstep(64, 72, focus.x)));
+      top = sstep(36, 48, focus.x) * (1 - (focus.z < -330 ? sstep(160, 240, focus.x) * (EDGE362.on ? 1 - sstep(-360, -410, focus.z) : 1) : sstep(64, 72, focus.x)));
     }
     if (farSea) farSea.visible = !(SOUTH361.on && south && focus.x > 76);
     if (south) south.frame(dy, focus, view.group.visible && farSea.visible, !!(outer && outer.group && outer.group.visible));

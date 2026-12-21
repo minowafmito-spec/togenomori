@@ -7,6 +7,7 @@ import { grassLevels253 } from './perf253-view.js';
 import { SEAFIN334, STONE334_GL, STONE334_USE } from './seafin334.js';
 import { SAND344_GL, SAND344_USE, SAND344_END, SAND344_LIGHT } from './sand344.js';
 import { SOUTH361, SOUTH361_GL } from './south361.js';
+import { EDGE362 } from './coast361.js';
 import { HEAD348, HEAD348_GL } from './head348.js';
 import { STACK347, STACK347_DECL, STACK347_N, STACK347_COL, STACK347_NOR, STACK347_MIX, STACK347_FILL } from './stack347.js';
 import { DRY351, TURF351_GL } from './dry351.js';
@@ -447,7 +448,7 @@ ${RIPPLE358.on ? `    { // EDGE358 (hgt: how high what lies there stands; a brok
     // shade in the hollows and at a wall's foot
     c *= mix(1.0, opn, 0.8);
     // the waterline: wet and dark just over the sea, the bed dimmer and greener with depth
-    bool sea9 = w.x < 0.0${SOUTH361.on ? ' || (w.x < 200.0 && w.z < -150.0)' : ''}; // SOUTH361 (the beach behind the camp, and the bay in the desert's corner)
+    bool sea9 = w.x < 0.0${SOUTH361.on ? ' || (w.x < ' + (EDGE362.on ? '704.0' : '200.0') + ' && w.z < -150.0)' : ''}; // SOUTH361 (the beach behind the camp, and the bay in the desert's corner; EDGE362 the beach along the desert's south side: west of x 200 its wet line lay at mean water whatever the tide)
     float dSea = w.y - (sea9 ? uTide329.x : ${SEA.toFixed(2)}), dWet = sea9 ? w.y - uTide329.y : dSea; // (SEA329 the tide's water, and how high the sand is still wet)
     float wl = 1.0 - smoothstep(0.02, 0.6, dWet + 0.22 * (n2 - 0.5));
     c *= 1.0 - (sea9 ? 0.46 : 0.38) * wl;

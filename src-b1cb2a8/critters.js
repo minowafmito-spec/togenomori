@@ -7,6 +7,7 @@ import { GLTFLoader } from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { heightAt as worldHeight, brook65At, LAYOUT, FREE218, lakeDepthAt218, walkBounds218 } from './world.js';
 import { free218Blocked } from './free218.js';
 import { SOUTH361 } from './south361.js';
+import { EDGE362 } from './coast361.js';
 import { FIX252, blow252, small252 } from './fix252.js';
 import { FIX256, small256, beach256, paddleBlow256, bearBluff256 } from './fix256.js';
 import { NUSHI211W, NPCS } from './valley-data.js';
@@ -2373,6 +2374,7 @@ export async function makeCritters(env) {
   if (zones) e.log('critters: zones ' + loadZones(zones));
   if (WILD218.on) e.log('critters: wildlife zones ' + loadZones(WILD218_ZONES));
   if (WILD218.on && SOUTH361.on) e.log('critters: the south land\'s zones ' + loadZones(SOUTH361.zones.filter((z) => WILD219.on || !W219_KINDS.includes(z.kind))));
+  if (WILD218.on && EDGE362.on) e.log('critters: the long beach\'s zones ' + loadZones(EDGE362.zones.filter((z) => WILD219.on || !W219_KINDS.includes(z.kind))));
   if (WILD219.on) {
     e.log('critters: WILD219 zones ' + loadZones(WILD219_ZONES));
     S.amb = makeAmbient219({ scene: e.scene, log: e.log, sound: e.sound, burst: e.burst, ground: S.ground, water: S.water, dusk: duskK219, walk: (x, z) => !S.walk || S.walk(x, z, 0), warm: e.warm, warmWait: e.warmWait });

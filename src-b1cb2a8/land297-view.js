@@ -20,6 +20,7 @@ import { chips347 } from './stack347.js';
 import { DRY351, turf351, stone351 } from './dry351.js';
 import { stones351 } from './dry351-view.js';
 import { RIM352, rims352, round352 } from './rim352.js';
+import { EDGE362, apron361 } from './coast361.js';
 import { AIR359 } from './air359.js';
 import { FACE356, makeFaces356 } from './face356.js';
 import { PHONE362 } from './phone362.js';
@@ -378,12 +379,12 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
     if (curtain) { group.remove(curtain); curtain.geometry.dispose(); curtain = null; }
     const P = RIM287, ap = P.apron || 0, apr = ap ? P.apronH : 0, X = OUT297.x0, zS = -472 - ap, zN = 157.33 + ap;
     const spans = [
-      [[X + 0.06, OUT297.seam.z0 - 2], [X + 0.06, zS - 0.06], [1, 0]], [[X + 0.06, zS - 0.06], [30, zS - 0.06], [0, -1]],
+      [[X + 0.06, OUT297.seam.z0 - 2], [X + 0.06, zS - 0.06], [1, 0]], [[X + 0.06, zS - 0.06], [EDGE362.on ? EDGE362.x[0] - 6 : 30, zS - 0.06], [0, -1]],
       [[X + 0.06, OUT297.seam.z1 + 2], [X + 0.06, zN + 0.06], [1, 0], 1], [[X + 0.06, zN + 0.06], [380, zN + 0.06], [0, 1], 1],
     ];
     const hang = (g) => { curtain = new THREE.Mesh(g, gmat); curtain.name = 'outer297-curtain'; curtain.matrixAutoUpdate = false; curtain.updateMatrix(); group.add(curtain); };
     if (LK) {
-      hang(bluff297(spans, (x, z) => { const h = heightAt(clamp(x, 54.1, X - 0.02), clamp(z, -471.9, 157.2)), y = fin(h) ? h : 0; return (apr && (z < -470 || z > 155) ? Math.max(y, apr) : y) + 0.4; }, SEA - 5));
+      hang(bluff297(spans, (x, z) => { const h = heightAt(clamp(x, 54.1, X - 0.02), clamp(z, -471.9, 157.2)), y = fin(h) ? h : 0; const t9 = apr && (z < -470 || z > 155) ? Math.max(y, apr) : y, a9 = EDGE362.on && apr && z < -470 ? apron361(x, apr) : apr; return (a9 < apr ? a9 : t9) + 0.4; }, SEA - 5));
       return;
     }
     const pos = [], nr = [], sa = [], la = [], ou = [], idx = [];
@@ -395,6 +396,7 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
         let top = heightAt(clamp(x, 54.1, X - 0.02), clamp(z, -471.9, 157.2));
         if (!fin(top)) top = 0;
         if (apr && (z < -470 || z > 155)) top = Math.max(top, apr);
+        if (EDGE362.on && apr && z < -470) { const a9 = apron361(x, apr); if (a9 < apr) top = a9; }
         top += 0.4;
         for (const y of [top, SEA - 5]) { pos.push(x, y, z); nr.push(nm[0] * 0.97, 0.25, nm[1] * 0.97); sa.push(0, 1, 1); la.push(1, 0, 0, 0); ou.push(0, 0, 0, 0); n++; }
         if (k) { const q = first + (k - 1) * 2; if (flip) idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); else idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
@@ -411,6 +413,7 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
   const kits = new Map();
   const solid = [];
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), s4 = new THREE.Vector3(), p4 = new THREE.Vector3(), c4 = new THREE.Color();
+  const n4 = new THREE.Vector3(), t4 = new THREE.Quaternion(), up4 = new THREE.Vector3(0, 1, 0), DRY362 = [1.22, 0.86, 0.85];
   const stones = new Map();
   const stoneOf = (mt, stack) => { const k = mt.uuid + stack; if (!stones.has(k)) stones.set(k, stoneMaterial297(mt, LK.U, stack)); return stones.get(k); };
   const leaves = new Map();
@@ -548,7 +551,7 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
   }
   const thornSrc = assets.props && assets.props.getObjectByName('Undergrowth');
   const thorn = thornSrc ? instOf(thornSrc, G7.thornCap || T.thornCap, 'bush', 'outer297-thorn', false) : [];
-  let thorn9 = null;
+  let thorn9 = null, tint9 = null;
   const places = new THREE.Group(); places.name = 'outer297-places'; group.add(places);
   const slots = [], thornSlots = [], flip = { x: 1e7, z: 1e7, r: 0.001, low: true, m240: 1, top238: NaN, outer297: true };
   for (let i = 0; i < (G7.cols ?? T.cols.n); i++) { const c = { x: 1e7 + i * 10, z: 1e7, r: 0.01, low: true, m240: 1, top238: NaN, outer297: true }; slots.push(c); colliders.push(c); }
@@ -721,6 +724,7 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
     trees5 = lens ? solid.filter((s) => s.t5).map((s) => s.t5) : [];
     const lines = G7.thorn();
     let ti = 0, tc = 0; const all9 = P9 ? new Float32Array((G7.thornCap || T.thornCap) * 16) : null;
+    const col9 = P9 && EDGE362.on ? new Float32Array((G7.thornCap || T.thornCap) * 3) : null;
     const rows = [[-0.35, 1.25, 2.0, 2.7], [0.95, 1.45, 2.8, 3.5]];
     for (const [a, b] of lines) {
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
@@ -728,9 +732,12 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
         for (let d = 0; d <= len && ti < (G7.thornCap || T.thornCap); d += gap) {
           const r1 = hash(d + ri * 7.1, a[0] + a[1]), r2 = hash(d * 1.7, ri + a[1]);
           const x = a[0] + ux * d + uz * off + (r1 - 0.5) * 0.3, z = a[1] + uz * d - ux * off + (r2 - 0.5) * 0.3, sc = s0 + (s1 - s0) * r1;
-          const g = G7.own(x, z) ? G7.h(x, z) : heightAt(x, z);
-          m4.compose(p4.set(x, (fin(g) ? g : 0) - 0.1, z), q4.setFromEuler(e4.set(0, r2 * 6.283, 0)), s4.set(sc, sc * 0.9, sc));
+          const gAt = (a, b) => { const v = G7.own(a, b) ? G7.h(a, b) : heightAt(a, b); return fin(v) ? v : 0; }, g = gAt(x, z);
+          q4.setFromEuler(e4.set(0, r2 * 6.283, 0));
+          if (EDGE362.on) { const e9 = 0.7; n4.set(gAt(x - e9, z) - gAt(x + e9, z), 2 * e9, gAt(x, z - e9) - gAt(x, z + e9)).normalize(); if (n4.y < 0.9995) q4.premultiply(t4.setFromUnitVectors(up4, n4)); }
+          m4.compose(p4.set(x, g - 0.1, z), q4, s4.set(sc, sc * 0.9, sc));
           for (const im of thorn) { im.setMatrixAt(ti, im.userData.ident297 ? m4 : m4.clone().multiply(im.userData.rel297)); }
+          if (EDGE362.on) { const dk = 1 - outerK297(x); c4.setRGB(1 + (DRY362[0] - 1) * dk, 1 + (DRY362[1] - 1) * dk, 1 + (DRY362[2] - 1) * dk); for (const im of thorn) im.setColorAt(ti, c4); if (col9) c4.toArray(col9, ti * 3); }
           if (P9) m4.toArray(all9, ti * 16);
           ti++;
         }
@@ -738,8 +745,8 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
       for (let d = 0; d <= len && tc < thornSlots.length; d += OUT297.thorn.gap) { const c = thornSlots[tc++]; c.x = a[0] + ux * d; c.z = a[1] + uz * d; c.r = OUT297.thorn.r; }
     }
     for (let i = tc; i < thornSlots.length; i++) { thornSlots[i].x = 1e7 + i * 10; thornSlots[i].z = 2e7; thornSlots[i].r = 0.01; }
-    for (const im of thorn) { im.count = ti; im.instanceMatrix.needsUpdate = true; }
-    if (P9) thorn9 = all9.slice(0, ti * 16);
+    for (const im of thorn) { im.count = ti; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+    if (P9) { thorn9 = all9.slice(0, ti * 16); tint9 = col9 ? col9.slice(0, ti * 3) : null; }
     stat.thorn = ti; stat.thornCols = tc;
     stat.scatterMs = Math.round(performance.now() - t0);
     bin.x = 1e9; col.x = 1e9;
@@ -849,9 +856,10 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
         const dx = thorn9[i + 12] - fx, dz = thorn9[i + 14] - fz; if (dx * dx + dz * dz > r2) continue;
         tmpI.fromArray(thorn9, i);
         for (const im of thorn) if (im.userData.ident297) tmpI.toArray(im.instanceMatrix.array, n * 16); else tmpM.multiplyMatrices(tmpI, im.userData.rel297).toArray(im.instanceMatrix.array, n * 16);
+        if (tint9) for (const im of thorn) if (im.instanceColor) { const o = (i >> 4) * 3, C = im.instanceColor.array; C[n * 3] = tint9[o]; C[n * 3 + 1] = tint9[o + 1]; C[n * 3 + 2] = tint9[o + 2]; }
         n++;
       }
-      for (const im of thorn) { im.count = n; im.instanceMatrix.needsUpdate = true; }
+      for (const im of thorn) { im.count = n; im.instanceMatrix.needsUpdate = true; if (tint9 && im.instanceColor) im.instanceColor.needsUpdate = true; }
     }
     stat.rebins++; stat.rebinMs = performance.now() - tR; if (stat.rebinMs > stat.rebinWorst) stat.rebinWorst = stat.rebinMs;
   }

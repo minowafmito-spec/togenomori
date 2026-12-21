@@ -6,6 +6,7 @@ import { DESERT283 } from './desert283-data.js';
 import { WIDE281, panK281 } from './wide281.js';
 import { DESERT285, bird285, tracks285, printDue285, sand285 } from './desert285-data.js';
 import { DESERT291, LIFE291 } from './desert291.js';
+import { EDGE362 } from './coast361.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const fin = (v, d = 0) => (Number.isFinite(v) ? v : d);
 function rng(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
@@ -32,7 +33,7 @@ export async function makeLife285(d) {
     if (g) {
       g.scene.updateMatrixWorld(true);
       const r = rng(28511);
-      for (const [x, z, s, vi] of D.trees.at.concat(DESERT291.on ? LIFE291.trees : [])) {
+      for (const [x, z, s, vi] of D.trees.at.concat(DESERT291.on ? LIFE291.trees : [], DESERT291.on && EDGE362.on ? EDGE362.trees : [])) {
         if (panK281(x, z) > 0.2) continue;
         const src = g.scene.getObjectByName(D.trees.names[vi % D.trees.names.length]);
         if (!src) continue;

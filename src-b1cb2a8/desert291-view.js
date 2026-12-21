@@ -10,7 +10,7 @@ import { FACE354, skin354, face354Vertex } from './face354.js';
 import { DESERT291, rimDes291, landK291, rock291, saltK291, hollowD291, mesaU291, mesaAt291, desertOpen291, newK291, LANDMARKS291, beacon291, panK291, scatter291, hum291, wall292, wadiZ291, wadiHalf291 } from './desert291.js';
 import { CLIFF360, in360, rock360, blocks360, wall360, top360, brink360 } from './cliff360.js';
 import { SOUTH361, flank361 } from './south361.js';
-import { apron361, cornerS361 } from './coast361.js';
+import { EDGE362, apron361, cornerS361 } from './coast361.js';
 import { DESERT292 } from './desert292.js';
 import { sandPatch292, wallN292, dress292, beaconMesa292, ROCK300 } from './desert292-view.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -229,6 +229,12 @@ export function buildSandGround291({ scene, heightAt, low }) {
         else wallN291(x, z, st, nrm, k * 3);
         landK291(x, z, lk);
         sandAt291(x, z, sand, k * 3, lk);
+        if (EDGE362.on && tS >= 0 && x > EDGE362.x[0] && x < EDGE362.x[1]) {
+          const x9 = EDGE362.x[1] + st, t9 = (x - EDGE362.x[0]) / (EDGE362.x[1] - EDGE362.x[0]), s9 = (P.apronH + 14) * 6 * t9 * (1 - t9) / (EDGE362.x[1] - EDGE362.x[0]), l9 = Math.hypot(s9, 1);
+          landK291(x9, z, lk); sandAt291(x9, z, sand, k * 3, lk); nrm[k * 3] = -s9 / l9; nrm[k * 3 + 1] = 1 / l9; nrm[k * 3 + 2] = 0;
+          if (r292) { r292[k * 4] = 0; r292[k * 4 + 1] = 0; r292[k * 4 + 2] = -4; r292[k * 4 + 3] = -6; q292[k * 2] = x; q292[k * 2 + 1] = z; }
+          pos[k * 3] = x + apronOut(tX); pos[k * 3 + 2] = z + kN * apronOut(tN) - kS * apronOut(tS);
+        }
         if (F8 && gi < 0) { lk[0] = 1; lk[1] = lk[2] = lk[3] = 0; sand[k * 3] = 0; sand[k * 3 + 1] = 1; sand[k * 3 + 2] = 1; }
         land[k * 4] = lk[0]; land[k * 4 + 1] = lk[1]; land[k * 4 + 2] = lk[2]; land[k * 4 + 3] = lk[3];
       }

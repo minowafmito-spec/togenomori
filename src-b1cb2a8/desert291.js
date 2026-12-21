@@ -6,7 +6,7 @@ const X350 = X292 && CUT350.on;
 import { FACE354 } from './face354.js';
 import { CLIFF360, in360, share360, fan360, land360, wall360 } from './cliff360.js';
 import { SOUTH361 } from './south361.js';
-import { corner361, cornerZ361, cornerK361 } from './coast361.js';
+import { corner361, cornerZ361, cornerK361, EDGE362 } from './coast361.js';
 import { AIR359 } from './air359.js';
 import { SPIRE316, near316, near321, crown316 } from './spire316.js';
 import { OUT297, gateK297, outerOpen297, outerBounds297 } from './land297-run.js';
@@ -49,7 +49,7 @@ export const DESERT291 = {
     { id: 'overlook291', name: '泉見の丘', at: [186, -286], r: 8, trees: 2, rocks: 2, rs: [1.2, 1.8], text: '泉のくぼ地を見下ろす岩の丘。降り口の切れ込みがここから見える。' },
     { id: 'mounds291', name: '草の瘤', at: [250, -286], r: 16, hares: 3, text: '草をかぶった砂の瘤が並ぶ。泉に近く、砂兎が多い。' },
     { id: 'saddle291', name: '二つ瘤の鞍部', at: [366, -400], r: 8, rocks: 3, rs: [1.4, 2.4], text: '二つの岩の丘の間の鞍部。涸れ谷の向こうに塩の原が見える。' },
-    { id: 'bar291', name: '礫の州', at: [430, -402], r: 13, bones: 3, rocks: 3, rs: [1.0, 1.6], birds: 2, text: '南の尾根の手前の礫の広がり。古い骨が散らばる。' },
+    { id: 'bar291', name: '礫の州', at: [430, -402], r: 13, bones: 3, rocks: 3, rs: [1.0, 1.6], birds: 2, text: EDGE362.on ? '南の浜の手前の礫の広がり。古い骨が散らばる。' : '南の尾根の手前の礫の広がり。古い骨が散らばる。' },
     { id: 'slab291', name: '岩畳', at: [252, -402], r: 14, rocks: 5, rs: [1.8, 3.2], trees: 2, hares: 2, birds: 2, text: '南東の隅の平たい岩畳。大岩と枯れ木が目印になる。' },
     { id: 'mouth291', name: '涸れ谷の出口', at: [676, -367.5], r: 6, rocks: 3, rs: [1.2, 2.0], bones: 2, birds: 3, text: '涸れ谷が西の断崖に抜ける口。砂漠でいちばん低い所。' },
   ],
@@ -75,6 +75,7 @@ export const DESERT291 = {
     { id: 'mesa291', name: '見張り台地のふもと', at: [599.0, -196.0], spot: [600.4, -197.2], face: [566, -208] },
     { id: 'bowl291', name: '風よけの窪み', at: [446.0, -34.0], spot: [447.6, -35.0], face: [470, 40] },
     { id: 'mouth291', name: '涸れ谷の出口', at: [676.0, -367.5], spot: [677.5, -368.4], face: [700, -373] },
+    ...(EDGE362.on ? [EDGE362.rest] : []),
   ],
   places: [
     { id: 'sea291', name: '大砂海', at: [470, 0], text: '砂丘の入口の西に続く砂の海。風に並ぶ大きな砂丘と、双子の大砂丘。足が沈み、喉が渇く。' },
@@ -289,7 +290,8 @@ export function rimDes291(x, z, all = false, old = false) {
   const qa = (A.cut.x - 2 - jx) - x, qb = (A.cut.z - 2 - jz) - z, rr = A.cut.round;
   let qd = Math.min(qa, qb);
   if (qa < rr && qb < rr && qa > -30 && qb > -30) qd = rr - Math.hypot(rr - qa, rr - qb);
-  return rim287(x, z, OUT297.on && !all ? -1 : x - (A.x1 + 2 + jx), SOUTH361.on && !all && !old ? (A.z0 - 2 - jz) - z : Math.max((A.z0 - 2 - jz) - z, qd), z - (A.z1 + 2 + jz), camp);
+  const ds = (A.z0 - 2 - jz) - z - (SOUTH361.on && EDGE362.on && !old ? EDGE362.gone * (1 - sstep(EDGE362.x[0], EDGE362.x[1], x)) : 0);
+  return rim287(x, z, OUT297.on && !all ? -1 : x - (A.x1 + 2 + jx), SOUTH361.on && !all && !old ? ds : Math.max(ds, qd), z - (A.z1 + 2 + jz), camp);
 }
 export function ridgeW291(x, z) {
   if (!OUT297.on || !DESERT291.on || !(x > DESERT291.walk.x1)) return 0;
@@ -762,6 +764,7 @@ for (const s of DESERT291.spots) {
   if (s.birds) LIFE291.circles.push([s.at[0], s.at[1], s.birds]);
   DESERT291.places.push({ id: s.id, name: s.name, at: s.at, text: s.text });
 }
+if (EDGE362.on) DESERT291.places.push(...EDGE362.places);
 export function poi291() {
   const D = DESERT291, F = D.feat, o = [];
   const add = (id, kind, x, z, r = 0) => o.push({ id, kind, x, z, r });

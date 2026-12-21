@@ -1,14 +1,14 @@
 import { MAT } from './outer297.js';
 import { gnoise, vnoise, rnd, clamp, lerp, sstep, segDist } from './outer297-hash.js';
 import { CLIFF360, line360, run360, dist360, flankHost360 } from './cliff360.js';
-import { COAST361, coast361, rocky361, shape361, back361, edge361, tide361 } from './coast361.js';
+import { COAST361, EDGE362, coast361, rocky361, shape361, back361, edge361, tide361 } from './coast361.js';
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 const fin = Number.isFinite, SEED = 361, SEA = -9;
 export const SOUTH361 = {
   on: CLIFF360.on && !(Q && ['south361', 'sea329', 'look297', 'outer297', 'desert287', 'desert285', 'desert283', 'climb294', 'vert238', 'reach240'].some((k) => Q.get(k) === '0')),
   name: '南の森',
   x0: -70, x1: 54, z1: -32,
-  water: { x0: -138, x1: 182, z0: -528, z1: -208, deep: [-482, -520, 7] },
+  water: { x0: -138, x1: EDGE362.on ? EDGE362.water : 182, z0: -528, z1: -208, deep: [-482, -520, 7] },
   bay: -208,
   bounds: { x0: -138, x1: 54, z0: -480, z1: -32 }, step: 4 / 3, N: 48, cx: 3, cz: 7,
   pass: { x: 14, half: 1.7, soft: 4.4, z: [-18.5, -23], keep: 0.05, rise: [-22, -42, 4.8] },
@@ -38,6 +38,7 @@ export const SOUTH361 = {
   rests: [{ id: 'south361', name: '浜の上の空き地', at: [-23, -177], spot: [-21.6, -177.8], face: [-14, -214] }],
 };
 const S = SOUTH361, B = S.bounds;
+if (!S.on) EDGE362.on = false;
 export { edge361 };
 export const WAYS361 = [
   [[14, -32], [12.8, -41], [15.5, -52], [23, -62], [32, -71], [41, -78], [50, -83], [59, -86]],
@@ -230,7 +231,7 @@ export function southScatter361(ci, cj) {
   for (const [k, x, z, a, sc] of SET) if (x >= x0 && x < x9 && z >= z0 && z < z0 + size) out.push({ kind: k, cls: k === 'Pine' ? 'tree' : 'rock', x, z, yaw: a, scale: sc, set: true });
   return out;
 }
-export const SOUTH361_GL = `if (p.x > -70.0 && ((p.y > -31.99 && p.y < -19.3 && p.x < 54.0) || (p.x >= 54.0 && p.x < 64.8 && p.y < -23.0 && p.y > -402.6) || (p.x >= 54.0 && p.x < 198.1 && p.y <= -365.2 && p.y > -473.0))) { // SOUTH361 (the last: the bay's sand, south361-view.js 'corner')
+export const SOUTH361_GL = `if (p.x > -70.0 && ((p.y > -31.99 && p.y < -19.3 && p.x < 54.0) || (p.x >= 54.0 && p.x < 64.8 && p.y < -23.0 && p.y > -402.6) || (p.x >= 54.0 && p.x < ${EDGE362.on ? '700.1' : '198.1'} && p.y <= -365.2 && p.y > -473.0))) { // SOUTH361 (the last: the bay's sand, south361-view.js 'corner'; EDGE362 the long beach's too)
     float pt = n281(p * 0.3 + 4.0) * 0.55 + n281(p * 1.1) * 0.3 + n281(p * 4.0) * 0.15;
     if (pt > vLk297.x * 1.15 - 0.08) discard;
   } else if (p.x > -70.0 && p.x < 54.0 && p.y <= -31.99) { } else `;

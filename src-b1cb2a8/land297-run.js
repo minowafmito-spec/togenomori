@@ -1,6 +1,7 @@
 import { createOuter297, OUTER297 as GEN297, SEA, MAT, WADE } from './outer297.js';
 import { views301 } from './views301.js';
 import { ISLE303, isles303, isleAt303 } from './isle303.js';
+import { hedge362 } from './coast361.js';
 const Q297 = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 const off297 = (k) => !!(Q297 && Q297.get(k) === '0');
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -269,6 +270,7 @@ export function outerThorn297() {
   let z = zs;
   while (z > OUT297.bounds.z0 + 20 && !wet(xs, z)) z -= st;
   out.push([[xs, zs], [xs, z]]);
+  { const h = hedge362(); if (h) out.push(h); }
   return out;
 }
 export function bodyTop297(parts, cx, cz, r, pct = 0.92, inner = 0.85, up = 0.45) {

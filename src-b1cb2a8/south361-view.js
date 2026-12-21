@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { SEA } from './outer297.js';
 import { createOuter297 } from './land297-view.js';
 import { SOUTH361, inSouth361, southLand361, southStore361, behind361, wayD361, flank361 } from './south361.js';
-import { cornerK361 } from './coast361.js';
+import { cornerK361, EDGE362 } from './coast361.js';
 import { vnoise } from './outer297-hash.js';
 import { CLIFF360, rim360 } from './cliff360.js';
 import { sandAt291 } from './desert291-view.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export const VIEW361 = { wood: 96, hill: 260, shore: 430, sand: 392, front: 41, east: -230, reach: 560, dry: [-8.5, -6.9] };
+export const VIEW361 = { wood: 96, hill: 260, shore: 430, sand: 392, front: 41, east: -230, reach: 560, dry: [-8.5, -6.9], coast: [-300, 760] };
 export function createSouth361({ scene, assets, colliders, low, renderer, lens = null, outer = null, heightAt }) {
   if (!SOUTH361.on || !outer) return null;
   const S = SOUTH361, B = S.bounds, V = VIEW361, DRY = { depth: 0, y: SEA, kind: 0 };
@@ -19,9 +19,9 @@ export function createSouth361({ scene, assets, colliders, low, renderer, lens =
     h: heightAt, water: () => DRY, thorn: () => [], thornCap: 1, thornCols: 0, cols: 320,
     blend: 0, beyond: true, under: (x, z) => (x > 43 && z > -54 ? CLIFF360.sink * sstep(0.1, 0.3, flank361(x, z)) : 0), own: inSouth361, tuftK: (x, z) => sstep(0, 3, S.z1 - z) * sstep(0, 2.5, S.x1 - x), share: null, turf: null,
     live: (x, z) => z < -16 && z > B.z0 - 20 && x > -88 && x < 74,
-    k: () => 0, near: (x, z) => x > V.east && x < V.sand && z > B.z0 - V.reach && z < 260, far: 300, farK: () => 0,
+    k: () => 0, near: (x, z) => x > V.east && (x < V.sand || (EDGE362.on && z < V.coast[0] && x < V.coast[1])) && z > B.z0 - V.reach && z < 260, far: 300, farK: () => 0,
     sight: (x, z) => (x > 64 ? 1e9 : Math.max(z > 20 ? V.wood : V.wood + (V.hill - V.wood) * sstep(18, 44, x), V.wood + (V.shore - V.wood) * sstep(-150, -200, z))),
-    skip: (cls, x, z, fx) => fx > 66 && (x < V.front || (cls === 'bush' && x < 52)),
+    skip: (cls, x, z, fx) => fx > 66 && (fx >= V.sand || x < V.front || (cls === 'bush' && x < 52)),
     pool: [8, 8], cap: { tree: 900, rock: 520, bush: 1900, reed: 4, log: 70 }, nearCap: { tree: 96, rock: 90, bush: 360, reed: 4, log: 16 },
     keep, surf: null, sheet: () => {}, photos: outer.photos, ground: outer.ground,
   };
@@ -74,7 +74,9 @@ export function createSouth361({ scene, assets, colliders, low, renderer, lens =
     for (const m of strips.splice(0)) { view.group.remove(m); m.geometry.dispose(); }
     strip('bank', S.x0, S.x1, S.z1, -19.4, 0.7, (x, z) => (1 - sstep(S.z1 + 0.6, -20.5, z)) * (x > 42 ? 1 - sstep(0.08, 0.2, flank361(x, z)) : 1));
     const over = (x, z) => { if (x < S.x1 + 0.01) return z > -33 ? 1 - sstep(-31, -24, z) : 1; const b = behind361(x, z); return Math.max(sstep(0.3, 3.4, b), 1 - sstep(S.x1, S.x1 + 1.2, x)) * sstep(0, 0.8, b) * (z > -33 ? 1 - sstep(-31, -24, z) : 1); };
-    strip('corner', S.x1, S.x1 + 108 * S.step, -472, -472 + 80 * S.step, S.step, (x, z) => { const k = cornerK361(x, z) * sstep(0.4, 2.4, -rim360(x, z)); if (!(k > 0)) return 0; const h = onSand(x, z); return k * (1 - sstep(-6.6, -4.6, h)) * sstep(-10.1, -9.35, h); }, onSand);
+    const wetK = (x, z) => { const k = cornerK361(x, z) * sstep(0.4, 2.4, -rim360(x, z)); if (!(k > 0)) return 0; const h = onSand(x, z); return k * (1 - sstep(-6.6, -4.6, h)) * sstep(-10.1, -9.35, h); };
+    strip('corner', S.x1, S.x1 + 108 * S.step, -472, -472 + 80 * S.step, S.step, wetK, onSand);
+    if (EDGE362.on) for (let a = 108; a < 484; a += 96) strip('corner', S.x1 + a * S.step, S.x1 + Math.min(484, a + 96) * S.step, -472, -472 + 40 * S.step, S.step, wetK, onSand);
     for (let k = 336; k > 20; k -= 60) strip('brink', S.x1, S.x1 + 8 * S.step, -472 + Math.max(20, k - 60) * S.step, -472 + k * S.step, S.step / 2, over, onSand);
   }
   return {

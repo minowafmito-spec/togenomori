@@ -730,7 +730,7 @@ export function createMap221(d) {
     const h = d.hunter && d.hunter();
     const hx = h && h.pos ? h.pos.x : 0, hz = h && h.pos ? h.pos.z : 0;
     let nearP = null, nd = Infinity;
-    for (const p of PLACES221) { const q = Math.hypot(p.at[0] - hx, p.at[1] - hz); if (q < nd) { nd = q; nearP = p; } }
+    for (const p of PLACES221) { const q = Math.hypot((p.along ? Math.min(Math.max(hx, p.along[0]), p.along[1]) : p.at[0]) - hx, p.at[1] - hz); if (q < nd) { nd = q; nearP = p; } }
     if (SOUTH361.on) for (const p of SOUTH361.places) { const q = Math.hypot(p.at[0] - hx, p.at[1] - hz); if (q < nd) { nd = q; nearP = p; } }
     out.push({ kind: 'here', name: '現在地', tag: '', x: hx, z: hz, sub: hx > W0.x1 ? '外域' : nearP ? (nd < 14 ? nearP.name : `${nearP.name}の近く`) : '', text: '赤い矢印が今いる所と向き。歩いた所の霧が晴れていく。' });
     for (const m of st.marks) {

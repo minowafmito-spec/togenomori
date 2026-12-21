@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SEA } from './outer297.js';
 import { SOUTH361, ground361 } from './south361.js';
-import { coast361, rocky361, shape361, tide361 } from './coast361.js';
+import { EDGE362, coast361, rocky361, shape361, tide361 } from './coast361.js';
 import { HORIZON334 } from './seafin334.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export function southMaps361(heightAt) {
@@ -10,11 +10,11 @@ export function southMaps361(heightAt) {
   for (let j = 0, o = 0; j < nz; j++) for (let i = 0; i < nx; i++, o++) {
     const x = W.x0 + i * st, z = W.z0 + j * st;
     let h = x < S.x1 - 1e-6 ? (z > S.bounds.z0 + 0.1 ? heightAt(x, Math.min(z, W.z1 - 0.01)) : ground361(x, z)) : z > -471.9 ? heightAt(x, z) : shape361(x, z, heightAt(x, -471.9));
-    const rk = rocky361(x, z), C = coast361(x, z, rk);
+    const far = EDGE362.on && x > 204 && z > -416, rk = far ? 0 : rocky361(x, z), C = far ? 70 : coast361(x, z, rk);
     low[o] = h;
     if (x >= S.x1 && z < W.deep[0] && C < 0) { const t = sstep(W.deep[0], W.deep[1], z); h = Math.min(h, SEA - W.deep[2] * t * sstep(0, 0.5 + 14 * (1 - t), -C)); }
     A[o] = toH(clamp(Number.isFinite(h) ? h : SEA, -60, 200));
-    F[o * 4] = toH(clamp(-C, -60, 400)); F[o * 4 + 1] = toH(clamp(-C, 0, 40)); F[o * 4 + 2] = toH(tide361(x, z)); F[o * 4 + 3] = toH(rk);
+    F[o * 4] = toH(clamp(-C, -60, 400)); F[o * 4 + 1] = toH(clamp(-C, 0, 40)); F[o * 4 + 2] = toH(far ? 20 : tide361(x, z)); F[o * 4 + 3] = toH(rk);
   }
   const tex = (data, f, name) => { const t = new THREE.DataTexture(data, nx, nz, f, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; t.name = name; return t; };
   return { nx, nz, low, height: tex(A, THREE.RedFormat, 'South361 bed'), shore: tex(F, THREE.RGBAFormat, 'South361 shore'), box: new THREE.Vector4(W.x0 - st / 2, W.z0 - st / 2, 1 / (nx * st), 1 / (nz * st)) };
@@ -46,7 +46,7 @@ export function southSea361(d) {
   return {
     group, pieces, mat, near, open, east,
     frame(dy, focus, bay, outer) {
-      group.visible = focus.x < 660 && focus.z < 108 && (focus.z < -20 || focus.x < 26);
+      group.visible = focus.x < (EDGE362.on ? 1340 : 660) && focus.z < 108 && (focus.z < -20 || focus.x < 26);
       group.position.y = dy; open.visible = !outer; east.visible = !bay;
     },
     dispose() { d.scene.remove(group); M.height.dispose(); M.shore.dispose(); mat.dispose(); for (const m of [near, open, east]) m.geometry.dispose(); },

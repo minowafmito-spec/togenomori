@@ -20,6 +20,7 @@ import { PEOPLE332 } from './ura332-data.js';
 import { CRAB331 } from './crab331-data.js';
 import { SEAFIN336, down336, nextTurn336, crabSense336, loopLen336, loopAt336, wingTurn336 } from './seafin336-data.js';
 import { SOUTH361 } from './south361.js';
+import { EDGE362 } from './coast361.js';
 const TAU = Math.PI * 2;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -36,7 +37,7 @@ export function createLife336(d) {
   const SEA = SEA329.sea, PERIOD = SEA329.tide.period;
   const F = TRAP264.fight, B4 = TRAP264.boar, C6 = TRAP266.fight, K7 = TRAP267.back, C7 = TRAP267.charge;
   const LOW = QUALITY.level === 'low';
-  const COLS = CR.colonies.concat(SOUTH361.on ? [SOUTH361.shore.colony] : []), WHEELS = GU.wheel.concat(SOUTH361.on ? [SOUTH361.shore.wheel] : []), SW = SOUTH361.shore.wake;
+  const COLS = CR.colonies.concat(SOUTH361.on ? [SOUTH361.shore.colony] : [], EDGE362.on ? EDGE362.colonies : []), WHEELS = GU.wheel.concat(SOUTH361.on ? [SOUTH361.shore.wheel] : [], EDGE362.on ? EDGE362.wheels : []), SW = SOUTH361.shore.wake, EW = EDGE362.on ? EDGE362.wake : null;
   const ground = (x, z) => fin(heightAt(x, z), SEA - 0.4);
   const depth = (x, z) => fin(seaDepth329(x, z), 0);
   const tideU = () => fin(TIDE329.t) / PERIOD;
@@ -1256,7 +1257,7 @@ export function createLife336(d) {
     clk += dt;
     try {
       track(dt);
-      const at = Number.isFinite(H.x + H.z) && (H.x < (H.at ? S6.sleep : S6.wake) || (SOUTH361.on && H.x < SW[2] && H.z < (H.at ? SW[1] : SW[0])));
+      const at = Number.isFinite(H.x + H.z) && (H.x < (H.at ? S6.sleep : S6.wake) || (SOUTH361.on && H.x < SW[2] && H.z < (H.at ? SW[1] : SW[0])) || (!!EW && H.x < EW[2] && H.z < (H.at ? EW[1] : EW[0])));
       if (at !== H.at) { H.at = at; if (at) arrive(); else leave(); }
       if (!at) { famIdle(dt); return; }
       famTick(dt);
