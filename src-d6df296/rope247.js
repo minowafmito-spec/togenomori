@@ -65,9 +65,10 @@ export function swimStall247(S, dt, x, z, pushing) {
   if (S.t >= C.wait) return 'fan';
   return '';
 }
-export function swimText247(x, z, islets) {
+export function swimText247(x, z, islets, ends) {
   const C = ROPE247.swim;
   if (islets) for (let i = 0; i < islets.length; i++) { const p = islets[i]; if (p && p.kind === 'rock' && Math.hypot(x - p.x, z - p.z) <= (fin(p.r) ? p.r : 1.5) + 1.6) return C.islet; }
+  if (ends) for (let i = 0; i < ends.length; i++) { const e = ends[i]; if (e && e.at && e.text && Math.hypot(x - e.at[0], z - e.at[1]) <= e.r) return e.text; }
   return Math.hypot(x - C.endAt[0], z - C.endAt[1]) <= C.endR ? C.end : C.text;
 }
 export function limbPick247(cands) {

@@ -1,6 +1,7 @@
 import { audio283 } from './audio.js';
 import { SEA329, TIDE329, shoreAt329, surf329, tideRun329, rockAt329 } from './sea329.js';
 import { SOUTH361, shore361, tideRun361 } from './south361.js';
+import { surfK362 } from './coast361.js';
 export const SURF329 = { roar: 0.17, mid: 0.06, near: 34, from: -34, full: -84, side: 24, at: 0.44, fall: 0.55, run: 0.32, back: 0.15, thud: 0.62, spray: 0.24, reach: 120, n: { falls: 0, rocks: 0 } };
 const L = { x: 0, z: 0, yaw: 0 };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -45,7 +46,7 @@ function loops(a) {
 const SH = [0, 0, 0], P = [0, 1, 2].map(() => ({ f: -1 }));
 export function seaSound329(dt, x, z, yaw, quiet = false) {
   if (!SEA329.on) return 0;
-  const S = SURF329, k1 = SOUTH361.on && x > -138 ? clamp((-140 - z) / 50, 0, 1) * clamp((190 - x) / 60, 0, 1) : 0, k = Math.max(clamp((S.from - x) / (S.from - S.full), 0, 1), k1), south = k1 > 0 && (x > SEA329.x0 || z < SOUTH361.bay);
+  const S = SURF329, k1 = SOUTH361.on && x > -138 ? clamp((-140 - z) / 50, 0, 1) * clamp((190 - x) / 60, 0, 1) : 0, k2 = SOUTH361.on ? surfK362(x, z) : 0, k = Math.max(clamp((S.from - x) / (S.from - S.full), 0, 1), k1, k2), south = (k1 > 0 || k2 > 0) && (x > SEA329.x0 || z < SOUTH361.bay);
   if (!W && !(k > 0)) return 0;
   const a = audio283(); if (!a) return 0;
   if (!W) { try { W = loops(a); } catch (e) { return 0; } }

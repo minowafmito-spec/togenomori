@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OUT297, outerLand297, outerStore297, outerBuild297, outerH297, outerWater297, outerThorn297, outerK297, readout297, bodyTop297, aimSlot297, RIDGES302 } from './land297-run.js';
+import { OUT297, outerLand297, outerStore297, outerBuild297, outerH297, outerWater297, outerThorn297, outerK297, readout297, bodyTop297, aimSlot297, RIDGES302, THORN375, thornDry375 } from './land297-run.js';
 import { WX_UNIFORMS } from './weather.js';
 import { RAIN322 } from './desert285-glsl.js';
 import { rootSink320 } from './root320.js';
@@ -24,6 +24,7 @@ import { EDGE362, apron361 } from './coast361.js';
 import { AIR359 } from './air359.js';
 import { FACE356, makeFaces356 } from './face356.js';
 import { PHONE362 } from './phone362.js';
+import { RIDGE373 } from './ridge373.js';
 import { card340 } from './area229.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -549,8 +550,37 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
     }
     stat.stacks = L.stacks.length; stat.pins = L.pins297.length;
   }
+  const dryThorn = new Map();
+  const dryThorn375 = (mt) => {
+    if (!mt) return mt;
+    if (dryThorn.has(mt.uuid)) return dryThorn.get(mt.uuid);
+    const D = RIDGE373.dry, X = THORN375.dry, c = mt.clone();
+    c.onBeforeCompile = (sh, r) => {
+      mt.onBeforeCompile(sh, r);
+      const at = sh.fragmentShader.includes('#include <emissivemap_fragment>') ? '#include <emissivemap_fragment>' : '#include <lights_fragment_begin>';
+      if (!sh.vertexShader.includes('void main() {') || !sh.fragmentShader.includes('void main() {') || !sh.fragmentShader.includes(at)) { console.warn('[thorn375] the leaf shader has changed: the thorn band stays green'); return; }
+      sh.vertexShader = sh.vertexShader.replace('void main() {', `varying float vDry375;
+void main() {
+#ifdef USE_INSTANCING
+  vDry375 = 1.0 - smoothstep(${X[0].toFixed(1)}, ${X[1].toFixed(1)}, (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).x);
+#else
+  vDry375 = 0.0;
+#endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying float vDry375;\nvoid main() {').replace(at, `{ float l375 = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(l375), diffuseColor.rgb, ${D.sat.toFixed(3)}) * vec3(${D.tint.map((v) => v.toFixed(4)).join(', ')}), vDry375); }
+${at}`);
+    };
+    c.customProgramCacheKey = () => mt.customProgramCacheKey() + '|dry375';
+    Object.defineProperty(c, 'defines', { get: () => mt.defines, set: () => {}, configurable: true });
+    c.name = (mt.name || '') + ' dry375';
+    dryThorn.set(mt.uuid, c);
+    return c;
+  };
   const thornSrc = assets.props && assets.props.getObjectByName('Undergrowth');
   const thorn = thornSrc ? instOf(thornSrc, G7.thornCap || T.thornCap, 'bush', 'outer297-thorn', false) : [];
+  const thornFarSrc = THORN375.on && thornSrc && (G7.thornCap || T.thornCap) > 1 ? assets.props.getObjectByName('UndergrowthFar') : null;
+  const thornFar = thornFarSrc ? instOf(thornFarSrc, G7.thornCap || T.thornCap, 'bush', 'outer297-thorn-far', false) : null;
+  if (THORN375.on) for (const im of thornFar ? thorn.concat(thornFar) : thorn) im.material = Array.isArray(im.material) ? im.material.map(dryThorn375) : dryThorn375(im.material);
   let thorn9 = null, tint9 = null;
   const places = new THREE.Group(); places.name = 'outer297-places'; group.add(places);
   const slots = [], thornSlots = [], flip = { x: 1e7, z: 1e7, r: 0.001, low: true, m240: 1, top238: NaN, outer297: true };
@@ -723,8 +753,8 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
     stat.inst = total; stat.solid = solid.length;
     trees5 = lens ? solid.filter((s) => s.t5).map((s) => s.t5) : [];
     const lines = G7.thorn();
-    let ti = 0, tc = 0; const all9 = P9 ? new Float32Array((G7.thornCap || T.thornCap) * 16) : null;
-    const col9 = P9 && EDGE362.on ? new Float32Array((G7.thornCap || T.thornCap) * 3) : null;
+    let ti = 0, tc = 0; const all9 = P9 || thornFar ? new Float32Array((G7.thornCap || T.thornCap) * 16) : null;
+    const col9 = all9 && EDGE362.on ? new Float32Array((G7.thornCap || T.thornCap) * 3) : null;
     const rows = [[-0.35, 1.25, 2.0, 2.7], [0.95, 1.45, 2.8, 3.5]];
     for (const [a, b] of lines) {
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
@@ -737,8 +767,10 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
           if (EDGE362.on) { const e9 = 0.7; n4.set(gAt(x - e9, z) - gAt(x + e9, z), 2 * e9, gAt(x, z - e9) - gAt(x, z + e9)).normalize(); if (n4.y < 0.9995) q4.premultiply(t4.setFromUnitVectors(up4, n4)); }
           m4.compose(p4.set(x, g - 0.1, z), q4, s4.set(sc, sc * 0.9, sc));
           for (const im of thorn) { im.setMatrixAt(ti, im.userData.ident297 ? m4 : m4.clone().multiply(im.userData.rel297)); }
-          if (EDGE362.on) { const dk = 1 - outerK297(x); c4.setRGB(1 + (DRY362[0] - 1) * dk, 1 + (DRY362[1] - 1) * dk, 1 + (DRY362[2] - 1) * dk); for (const im of thorn) im.setColorAt(ti, c4); if (col9) c4.toArray(col9, ti * 3); }
-          if (P9) m4.toArray(all9, ti * 16);
+          if (EDGE362.on) { const dk = 1 - outerK297(x); c4.setRGB(1 + (DRY362[0] - 1) * dk, 1 + (DRY362[1] - 1) * dk, 1 + (DRY362[2] - 1) * dk);
+            if (THORN375.on) c4.multiplyScalar(1 + (THORN375.tone[0] + (THORN375.tone[1] - THORN375.tone[0]) * r2 - 1) * thornDry375(x));
+            for (const im of thorn) im.setColorAt(ti, c4); if (thornFar) for (const im of thornFar) im.setColorAt(ti, c4); if (col9) c4.toArray(col9, ti * 3); }
+          if (all9) m4.toArray(all9, ti * 16);
           ti++;
         }
       });
@@ -746,7 +778,8 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
     }
     for (let i = tc; i < thornSlots.length; i++) { thornSlots[i].x = 1e7 + i * 10; thornSlots[i].z = 2e7; thornSlots[i].r = 0.01; }
     for (const im of thorn) { im.count = ti; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
-    if (P9) { thorn9 = all9.slice(0, ti * 16); tint9 = col9 ? col9.slice(0, ti * 3) : null; }
+    if (all9) { thorn9 = all9.slice(0, ti * 16); tint9 = col9 ? col9.slice(0, ti * 3) : null; }
+    if (thornFar) for (const im of thornFar) { im.count = 0; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
     stat.thorn = ti; stat.thornCols = tc;
     stat.scatterMs = Math.round(performance.now() - t0);
     bin.x = 1e9; col.x = 1e9;
@@ -851,15 +884,18 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
       }
     }
     if (thorn9 && thorn.length) {
-      let n = 0; const r2 = P9.thorn * P9.thorn;
+      const R5 = thornFar ? (P9 ? THORN375.phone : THORN375.reach) : null;
+      let n = 0, nf = 0; const r2 = R5 ? R5[1] * R5[1] : P9.thorn * P9.thorn, rn2 = R5 ? R5[0] * R5[0] : 1e18;
       for (let i = 0; i < thorn9.length; i += 16) {
-        const dx = thorn9[i + 12] - fx, dz = thorn9[i + 14] - fz; if (dx * dx + dz * dz > r2) continue;
+        const dx = thorn9[i + 12] - fx, dz = thorn9[i + 14] - fz, d2 = dx * dx + dz * dz; if (d2 > r2) continue;
+        const set = d2 < rn2 ? thorn : thornFar, k = d2 < rn2 ? n++ : nf++;
         tmpI.fromArray(thorn9, i);
-        for (const im of thorn) if (im.userData.ident297) tmpI.toArray(im.instanceMatrix.array, n * 16); else tmpM.multiplyMatrices(tmpI, im.userData.rel297).toArray(im.instanceMatrix.array, n * 16);
-        if (tint9) for (const im of thorn) if (im.instanceColor) { const o = (i >> 4) * 3, C = im.instanceColor.array; C[n * 3] = tint9[o]; C[n * 3 + 1] = tint9[o + 1]; C[n * 3 + 2] = tint9[o + 2]; }
-        n++;
+        for (const im of set) if (im.userData.ident297) tmpI.toArray(im.instanceMatrix.array, k * 16); else tmpM.multiplyMatrices(tmpI, im.userData.rel297).toArray(im.instanceMatrix.array, k * 16);
+        if (tint9) for (const im of set) if (im.instanceColor) { const o = (i >> 4) * 3, C = im.instanceColor.array; C[k * 3] = tint9[o]; C[k * 3 + 1] = tint9[o + 1]; C[k * 3 + 2] = tint9[o + 2]; }
       }
       for (const im of thorn) { im.count = n; im.instanceMatrix.needsUpdate = true; if (tint9 && im.instanceColor) im.instanceColor.needsUpdate = true; }
+      if (thornFar) for (const im of thornFar) { im.count = nf; im.instanceMatrix.needsUpdate = true; if (tint9 && im.instanceColor) im.instanceColor.needsUpdate = true; }
+      stat.thornNear = n; stat.thornFar = nf;
     }
     stat.rebins++; stat.rebinMs = performance.now() - tR; if (stat.rebinMs > stat.rebinWorst) stat.rebinWorst = stat.rebinMs;
   }
@@ -1051,8 +1087,8 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
     group.visible = near;
     kE += (k - kE) * Math.min(1, (dt > 0 ? dt : 0.016) * 1.5);
     if (!host) { const u = DES283_U.uDes283; if (u.value !== teeth) teethDes = u.value; teeth = Math.max(teethDes, kE); u.value = teeth; }
-    if (!near) return 0;
     tW += dt > 0 ? dt : 0.016; UW.uT297.value = tW % 3600;
+    if (!near) return 0;
     if (sc && sc.fog) {
       if (k > 0.002) { sc.fog.near += (clamp(sc.fog.near * 2.4, 40, 90) - sc.fog.near) * k; sc.fog.far += (clamp(sc.fog.far * 5, 300, 640) - sc.fog.far) * k; }
       UW.uSky297.value.copy(sc.fog.color);

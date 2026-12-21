@@ -19,6 +19,7 @@ import { WIDE281 } from './wide281.js';
 import { DESERT291 } from './desert291.js';
 import { SEA329 } from './sea329.js';
 import { SOUTH361 } from './south361.js';
+import { EDGE362 } from './coast361.js';
 import { RIDGE373 } from './ridge373.js';
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 export const MAP221 = {
@@ -299,6 +300,9 @@ if (SEAFIN335.on && COOK286.on && !CRAB331_PAGES[0].drops.includes(SEAFIN335.mea
 }
 BOOK221.push(...SEAFIN336_PAGES);
 if (SEAFIN336.on && SEA329.on) for (const [id, w] of WHERE336) { const p = BOOK221.find((b) => b.id === id); if (p && !p.where.includes(w)) p.where += w; }
+const where362 = (list) => { for (const [id, w] of list) { const p = BOOK221.find((b) => b.id === id); if (p && !p.where.includes(w)) p.where += w; } };
+if (SEAFIN336.on && SEA329.on && SOUTH361.on) where362(SOUTH361.shore.where);
+if (EDGE362.on && DESERT291.on) where362(EDGE362.where.filter(([id]) => id === 'heron' || (SEAFIN336.on && SEA329.on)));
 export const BOOK_IDS = BOOK221.map((b) => b.id);
 export const bookById = (id) => BOOK221.find((b) => b.id === id) || null;
 export const bookByKill = (kind) => (typeof kind === 'string' ? BOOK221.find((b) => b.kill === kind) || null : null);

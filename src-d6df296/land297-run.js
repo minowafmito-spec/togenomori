@@ -256,6 +256,8 @@ export function outerOpen297(x, z, pad = 0) {
   if (edge297(x, z) < OUT297.margin - pad) return false;
   return !(outerWater297(x, z).depth > 0.3);
 }
+export const THORN375 = { on: !off297('thorn375'), dry: [745, 790], tone: [0.78, 1.1], reach: [28, 640], phone: [16, 150] };
+export const thornDry375 = (x) => (THORN375.on ? 1 - sstep(THORN375.dry[0], THORN375.dry[1], x) : 0);
 export function outerThorn297() {
   const L = outerLand297(), out = [];
   if (!L) return out;

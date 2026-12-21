@@ -34,7 +34,8 @@ export const SOUTH361 = {
     { kind: 'serow', centre: [47, -352], radius: 5, count: 1, homeR: 7 },
   ],
   drop: 1.1,
-  shore: { colony: { id: 'south361', at: [-8, -234], n: 4, r: 4.5 }, wheel: [-22, -262, 13, 7, 12, -22, -270], wake: [-160, -150, 70] },
+  shore: { colony: { id: 'south361', at: [-8, -234], n: 4, r: 4.5 }, wheel: [-22, -262, 13, 7, 12, -22, -270], wake: [-160, -150, 70],
+    where: [['uca336', '拠点の南の「南の浜」の干潟にも群れがいる。'], ['umineko336', '「南の浜」の波の上にも舞う。']] },
   rests: [{ id: 'south361', name: '浜の上の空き地', at: [-23, -177], spot: [-21.6, -177.8], face: [-14, -214] }],
 };
 const S = SOUTH361, B = S.bounds;

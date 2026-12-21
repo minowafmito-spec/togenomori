@@ -194,6 +194,7 @@ import { loadRock244 } from './rock244-view.js';
 import { CRAG245, CRAG245_MARK, rise245, flag245, onTop245, cragState245, cragSave245, viewState245, viewStep245, viewYaw245, nestItem245, teachNow245, readout245 } from './crag245.js';
 import { loadCrag245, seatCrag245, dressCrag245, foam245 } from './crag245-view.js';
 import { createRope241View } from './rope241-view.js';
+import { EDGE362 } from './coast361.js';
 import { ROPE247, readout247, swimText247 } from './rope247.js';
 import { LAND247 } from './rope247-land.js';
 import { TREE295 } from './tree295-data.js';
@@ -4603,7 +4604,7 @@ function tick(realDt) {
         hunter.addGrime('auto', GRIME.kneel, { region: 'knee' });
       }
       if (e.type.endsWith('241')) { ropeEvent241(e); continue; }
-      if (e.type === 'stall247') { const t247 = swimText247(e.x, e.z, TC243.places ? TC243.places.list : null); toast238(t247[0], t247[1], 3600); log('rope247 swimmer stalled at ' + e.x.toFixed(1) + ', ' + e.z.toFixed(1)); continue; }
+      if (e.type === 'stall247') { const t247 = swimText247(e.x, e.z, TC243.places ? TC243.places.list : null, EDGE362.on ? [EDGE362.swim] : null); toast238(t247[0], t247[1], 3600); log('rope247 swimmer stalled at ' + e.x.toFixed(1) + ', ' + e.z.toFixed(1)); continue; }
       if (e.type === 'dive330') { if (dive330) dive330.event(e); continue; }
       if ((e.type.endsWith('238') && e.type !== 'swim238') || e.type === 'wall239') { vertEvent238(e); continue; }
       if (e.type === 'release') { cam.trauma = Math.max(cam.trauma, 0.12 + e.charge * 0.2); particles.burst('dust', hunter.pos.clone().setY(hunter.pos.y + 0.1), 4 + Math.round(e.charge * 8), { speed: 1.6, up: 1 }); }
