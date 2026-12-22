@@ -7,6 +7,7 @@ import { SKY49_UNIFORMS } from './sky.js';
 import { SEA329, TIDE329, WAVE329, shoreAt329, surf329, rockAt329, seaLand329, seaStore329, seaH329, inSea329, seaK329, tideStep329, tideSet329, tideRun329, waterD329, tideWord329, barDry329, spurD329, passK329 } from './sea329.js';
 import { HEAD348, on348, tuft348, turf348 } from './head348.js';
 import { layTops348 } from './head348-view.js';
+import { WAY386 } from './way386.js';
 import { NORTH349 } from './north349.js';
 import { layNorth349, northMaps349 } from './north349-view.js';
 import { SOUTH361 } from './south361.js';
@@ -216,8 +217,8 @@ export function createSea329({ scene, assets, colliders, low, renderer, lens = n
     water: (x, z) => { const d = SEA + SEA329.tide.amp + 0.35 - seaH329(x, z); return { depth: d > 0 ? d : 0, y: SEA, kind: d > 0 ? 1 : 0 }; },
     thorn: () => [], thornCap: 1, thornCols: 0, cols: 150,
     blend: 0, own: HEAD348.on ? (x, z) => inSea329(x, z) || on348(x, z) : inSea329, tuftK: SOUTH361.on ? (x, z) => (z < SOUTH361.z1 - 2 ? 1 : sstep(0, 3, SEA329.x0 - x)) : (x) => sstep(0, 3, SEA329.x0 - x),
-    live: HEAD348.on ? (x, z, y) => x < -24 || (z > 96 && x < 62 && y > HEAD348.low + 0.5) : (x) => x < -24, share: HEAD348.on ? tuft348 : null, turf: HEAD348.on ? turf348 : null,
-    k: seaK329, near: HEAD348.on ? (x, z) => x < 26 || (z > 20 && x < 62) || (SOUTH361.on && z < -24 && x < (z < -330 ? 240 : 72)) : (x) => x < 26,
+    live: HEAD348.on ? (x, z, y) => x < -24 || (z > 96 && x < 62 && y > HEAD348.low + 0.5) || (WAY386.on && x > WAY386.x0 && x < WAY386.see.grass && z > 88 && z < 170) : (x) => x < -24, share: HEAD348.on ? tuft348 : null, turf: HEAD348.on ? turf348 : null,
+    k: seaK329, near: HEAD348.on ? (x, z) => x < 26 || (z > 20 && x < 62) || (WAY386.on && z > WAY386.see.z && x < WAY386.see.x) || (SOUTH361.on && z < -24 && x < (z < -330 ? 240 : 72)) : (x) => x < 26,
     far: SEA329.far, farK: (x, z = 0) => Math.max(sstep(40, 82, -x), SOUTH361.on ? seaK329(0, z) * (1 - sstep(COAST361.air.x[0], COAST361.air.x[1], x)) : 0),
     sight: (x, z) => Math.max(HEAD348.on && z > 100 ? HEAD348.sight : 0, SOUTH361.on && z < -190 ? 420 : 0, x > -20 ? 92 : x > -46 ? 120 : x > -62 ? 240 : 460),
     pool: low ? [16, 26] : [22, 34], cap: { tree: 720, rock: 700, bush: 1500, reed: 16, log: 40 }, nearCap: { tree: 96, rock: 130, bush: 360, reed: 8, log: 16 },

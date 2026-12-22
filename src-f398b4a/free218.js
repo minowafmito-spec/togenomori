@@ -6,6 +6,8 @@ import { OUT297, outerBlocked297 } from './land297-run.js';
 import { fan360, line360 } from './cliff360.js';
 import { cornerS361, CORNER361_Z } from './coast361.js';
 import { SOUTH361, inSouth361, passCut361, passW361, brink361, southBounds361 } from './south361.js';
+import { WAY386, wayBounds386 } from './way386.js';
+import { northZ373, ridgeOpen373 } from './ridge373.js';
 import { SEA329, inSea329, inBay329, bankKeep329, seaBlocked329, seaBounds329 } from './sea329.js';
 const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const Q218 = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
@@ -165,7 +167,7 @@ export function free218Blocked(ax, az, bx, bz, hFn, swim = false) {
       if (bx > lb - 1) { if (ax <= brink361(az) - 1) return true; }
       else if (bx > lb - 3.2) { const hb = hFn(bx, bz); return hb < hFn(lb - 3.2, bz) - 0.6 && hb < hFn(ax, az); }
     }
-    if (rb > FREE218.rimCap && rb > ra && !VRC238.own && !(OUT297.ride.on && (passW361(bx, bz) > 0.84 || (SOUTH361.on && bz < -22 && bz > -440 && bx > 52 && bx < brink361(bz) + 0.5)))) return true;
+    if (rb > FREE218.rimCap && rb > ra && !VRC238.own && !(OUT297.ride.on && (passW361(bx, bz) > 0.84 || (SOUTH361.on && bz < -22 && bz > -440 && bx > 52 && bx < brink361(bz) + 0.5) || (WAY386.on && ridgeOpen373(bx, bz))))) return true;
     let ha = hFn(ax, az); const hb = hFn(bx, bz);
     if (VRC238.own && VRC238.feetY > ha) ha = VRC238.feetY;
     if (hb - ha > (VRC238.grade > 0 ? VRC238.grade : FREE218.slopeBlock) * d + FREE218.slopeTol * Math.min(1, d / 0.08)) return true;
@@ -209,6 +211,7 @@ export function free218Bounds(z, out, valleyOff = false, x = NaN) {
   out.maxX = gorge ? C.gorge[1] : C.maxX;
   out.minZ = C.minZ;
   out.maxZ = valleyOff ? C.offMaxZ : C.maxZ;
+  if (gorge && WAY386.on) wayBounds386(out, x, z, northZ373, C.maxX);
   if (SOUTH361.on && z < -27 && (x >= SOUTH361.x0 || z < SOUTH361.bay)) return southBounds361(out, x, z);
   if (SEA329.on && x < -50) seaBounds329(out, x, z);
   return out;

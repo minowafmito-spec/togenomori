@@ -1,4 +1,6 @@
 import { WIDE281 } from './wide281.js';
+import { sandy386 } from './way386.js';
+import { JOIN385 } from './valley-data.js';
 import { clean307 } from './trail307-data.js';
 import { clean316 } from './spire316.js';
 import { LORD326, clean326 } from './lord326-data.js';
@@ -127,5 +129,5 @@ export const DESERT283_PAGES = [
 ];
 export const hittable283 = (state) => !['off', 'under', 'hunt', 'tellB', 'dying', 'dead'].includes(state);
 export const opening283 = (state) => state === 'brec' || state === 'wrec' || state === 'rrec';
-export const onSand283 = (x, z) => DESERT283.on && Number.isFinite(x + z) && x > WIDE281.seam - 4 && outerDry297(x, z);
+export const onSand283 = (x, z) => DESERT283.on && Number.isFinite(x + z) && ((x > WIDE281.seam - 4 && outerDry297(x, z)) || (x > 52 && sandy386(x, z, sstep(WIDE281.seam - 11.5, WIDE281.seam - 0.5, x + (z - 108) * JOIN385.drift))));
 export const crest283 = (hHere, hAround) => sstep(0.2, 2.2, fin(hHere) - fin(hAround));

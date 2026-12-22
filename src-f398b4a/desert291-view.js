@@ -12,6 +12,7 @@ import { CLIFF360, in360, rock360, blocks360, wall360, top360, brink360 } from '
 import { SOUTH361, flank361 } from './south361.js';
 import { EDGE362, apron361, cornerS361 } from './coast361.js';
 import { RIDGE373 } from './ridge373.js';
+import { lift386 } from './way386.js';
 import { DESERT292 } from './desert292.js';
 import { sandPatch292, wallN292, dress292, beaconMesa292, ROCK300 } from './desert292-view.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -216,7 +217,7 @@ export function buildSandGround291({ scene, heightAt, low }) {
       for (let j = 0; j < cz; j++) for (let i = 0; i < cx; i++) {
         const gi = ci + i, gj = cj + j, x = L.x0 + gi * st, z = L.z0 + gj * st, k = j * cx + i;
         const h0 = nodeH(x, z), h = Number.isFinite(h0) ? h0 : 0; if (h354) h354[k] = h;
-        const lift = F8 && gi < 0 ? -0.6 + 0.72 * sstep(0.0, 0.1, F8[k]) : x < W.seam + 3 && z > -32 && z < 108 ? 0.05 * (1 - sstep(W.seam + 0.6, W.seam + 2.6, x)) : 0;
+        const lift = F8 && gi < 0 ? -0.6 + 0.72 * sstep(0.0, 0.1, F8[k]) : x < W.seam + 3 && z > -32 && z < 108 ? 0.05 * (1 - sstep(W.seam + 0.6, W.seam + 2.6, x)) : lift386(x, z);
         const tX = AP && !OUT297.on ? apronT(L.nx - 1 - gi) : -1, tS = AP ? apronT(gj) : -1, tN = AP ? apronT(L.nz - 1 - gj) : -1;
         const kN = tN >= 0 ? sstep(AX340[0], AX340[1], x) : 0,   kS = tS >= 0 ? 1 : 0, kz = Math.max(kN, kS), up = Math.max(tX >= 0 ? 1 : 0, kz);
         pos[k * 3] = x + apronOut(tX); { const a9 = SOUTH361.on && tS >= 0 ? apron361(x, P.apronH) : P.apronH; pos[k * 3 + 1] = h + lift + up * (a9 < P.apronH ? a9 - h : Math.max(0, P.apronH - h)); }   pos[k * 3 + 2] = z + kN * apronOut(tN) - kS * apronOut(tS);

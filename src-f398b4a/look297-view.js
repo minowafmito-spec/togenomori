@@ -11,6 +11,7 @@ import { EDGE362 } from './coast361.js';
 import { HEAD348, HEAD348_GL } from './head348.js';
 import { STACK347, STACK347_DECL, STACK347_N, STACK347_COL, STACK347_NOR, STACK347_MIX, STACK347_FILL } from './stack347.js';
 import { DRY351, TURF351_GL } from './dry351.js';
+import { WAY386, notGL386 } from './way386.js';
 import { FACE356 } from './face356.js';
 import { SUN357_GL } from './sun357.js';
 import { RIPPLE358 } from './ripple358.js';
@@ -278,6 +279,7 @@ export function groundPatch297(sh, U) {
     const at8 = 'if (p.x < 0.0 && p.x > -70.0) {', at9 = 'p.y > -32.0 && p.y < 108.0) {';
     if (fs.includes(at8) && fs.includes(at9)) fs = fs.replace(at9, 'p.y > -19.3 && p.y < 108.0) {').replace(at8, SOUTH361_GL + at8); else console.warn('[south361] the ground program has changed: its edge is drawn as it was');
   }
+  if (WAY386.on) { const f8 = notGL386(fs); if (f8 === fs) console.warn('[way386] the sand program has changed: the turf ends where the sand does'); fs = f8; }
   const G = L7.grass, RK = L7.rock;
   fs = fs.replace('/*285A*/', `
   // LOOK297 the generated land's ground
@@ -442,7 +444,7 @@ ${RIPPLE358.on ? `    { // EDGE358 (hgt: how high what lies there stands; a brok
     c = mix(c, bc, bK); hgt *= 1.0 - bK;
     // (rock and cobble come up through the beach's edge)
     // (LOOK300 the desert's sand grows paler away from it: under the sea's plain daylight its own colour was orange)
-    vec3 cs = mix(col, ${v3(L7.beach)} * (dot(col, LW) / ${(0.2126 * L7.beach[0] + 0.7152 * L7.beach[1] + 0.0722 * L7.beach[2]).toFixed(4)}) * vec3(1.04, 1.0, 0.92), 0.62 * ${offDesert(L7.desertX[0] - 20, L7.desertX[1] + 40)});
+    vec3 cs = mix(col, ${v3(L7.beach)} * (dot(col, LW) / ${(0.2126 * L7.beach[0] + 0.7152 * L7.beach[1] + 0.0722 * L7.beach[2]).toFixed(4)}) * vec3(1.04, 1.0, 0.92), 0.62 * ${WAY386.on ? '(w.x > 51.0 && w.x < 62.0 && w.z > 100.0 && w.z < 160.0 ? 0.0 : ' : ''}${offDesert(L7.desertX[0] - 20, L7.desertX[1] + 40)}${WAY386.on ? ')' : ''}); // (WAY386 between the gorge's tops and the desert the sand is the desert's)
     c = mix(c, cs, sK); hgt *= 1.0 - sK;
     own297 = 1.0 - sK; face297 = wK;
     // shade in the hollows and at a wall's foot

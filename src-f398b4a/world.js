@@ -61,6 +61,7 @@ import { SEA329, TIDE329, seaHost329, inSea329, seaH329, seaDepth329, surface329
 import { SPRING302, springDepth302 } from './spring302.js';
 import { valleyDepth } from './valley-data.js';
 import { JOIN385, joinHost385 } from './valley-data.js';
+import { WAY386, wayHost386, inWay386, wayH386, farOut386, dustGL386, gain386 } from './way386.js';
 import { SOUTH361, inSouth361, southH361, southHost361, campWayD361, passK361 } from './south361.js';
 import { corner361, CORNER361_Z } from './coast361.js';
 import { NORTH349, northHost349 } from './north349.js';
@@ -1593,7 +1594,11 @@ export function heightAt(x, z) {
   return z < SOUTH361.z1 && inSouth361(x, z) ? southH361(x, z) : old361(x, z);
 }
 function old361(x, z) {
+  if (inWay386(x, z)) return wayH386(x, z);
   if (z > 108 && !(WIDE281.on && x > WIDE281.x0 - 2)) return valleyGround(x, z, 0);
+  return land386(x, z);
+}
+function land386(x, z) {
   if (OUT297.on && x > OUT297.x0) return outerH297(x, z);
   if (DESERT291.on && x > (SOUTH361.on && z < -40 ? 53.9 : WIDE281.x0) && far291(x, z)) return latH291(x, z, forestH218);
   let h = groundBase(x, z) + wallowBowl(x, z) + arenaBank(x, z) + pathBed(x, z);
@@ -1608,6 +1613,7 @@ function old361(x, z) {
 }
 function forestH218(x, z) { return groundBase(x, z) + wallowBowl(x, z) + arenaBank(x, z) + pathBed(x, z) + rimRise218(x, z) - passCut329(x, z); }
 if (JOIN385.on) joinHost385((x, z) => rimRise218(x, z));
+if (WAY386.on) wayHost386(land386, (z) => valleyGround(WAY386.x0, z, 0));
 if (SOUTH361.on) southHost361({ forest: old361, sea: (x, z) => seaH329(Math.min(x, -70.001), Math.max(z, -207.999)) });
 if (SEA329.on) seaHost329({ forest: forestH218, valley: (x, z) => valleyGround(x, z, 0) });
 if (NORTH349.on) northHost349({ low: (x, z) => heightAt(Math.max(x, 59.8), z), shore: (z) => seaH329(-72, z) });
@@ -3245,6 +3251,7 @@ const F101_U = {
   const LAND218_SHADE = { duff: [0.072, 0.058, 0.034], moss: [0.042, 0.066, 0.02], mossK: 0.75, steep: [0.45, 1.15],
     stone: [[0.068, 0.063, 0.053], [0.138, 0.128, 0.11]], rock: 0.6, bed: 0.55, ledge: 0.03, stoneMoss: 0.6,
     grain: 0.14, grainClamp: [0.6, 1.5], mix: 0.92, shade: 0.5, fleck: 0.6, sky: 0.22 };
+  const dust386GL = WAY386.on && WIDE281.on ? dustGL386(WIDE281.seam, JOIN385.drift) : '';
   const L2S = LAND218_SHADE, l2v = (a) => `vec3(${a.map((v) => v.toFixed(3)).join(', ')})`;
   const land218GLSL = `
       float rimH218 = 0.0, rShade218 = 0.0;
@@ -3468,7 +3475,7 @@ const F101_U = {
       + 'uniform float uG45;\n'
       + 'uniform float uW47;\n'
       + 'uniform float uF60; varying float vNeedle;\n'
-      + 'varying vec2 vRim218;\n'
+      + 'varying vec2 vRim218;\n' + dust386GL
       + 'uniform float uT85;\n'
       + 'uniform float uL87; uniform vec4 uL87Rub[4];\n' + L87_GLSL
       + 'uniform float uL87b; uniform float uPEnv;\n'
@@ -4654,7 +4661,9 @@ const F101_U = {
         }
       }${c143GLSL}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       ${land218GLSL}
-      {
+${dust386GL ? `      { vec2 w8 = vec2(vGPos.x, vGPos.y + 38.0); float du8 = dust386(w8); // WAY386
+        if (du8 > 0.003) { diffuseColor.rgb = mix(diffuseColor.rgb, sand386(w8) * ${gain386('forest')} * (0.94 + 0.12 * gN(w8 * 23.0)), du8); rimH218 *= 1.0 - du8; rShade218 *= 1.0 - du8; gSheen *= 1.0 - du8; gBladeTip *= 1.0 - du8; } }
+` : ''}      {
         float hh = pathH * pathDet + gZoneH * (1.0 - 0.7 * pathM) * (1.0 - ${CAMP.pressed.toFixed(2)} * campM) + campH + c3H + rimH218; // (big pass 143) + CAMP143's relief (LAND218 + the bank's ledges)
         vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
         float hx = dFdx(hh), hy = dFdy(hh);
@@ -4861,12 +4870,12 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
       }
       #endif`);
   };
-  groundMat.customProgramCacheKey = () => 'ground31blade2root1sward1path2wx1g45a-w47-p51-t85-l87-l87b1-penv1-b116-t118-m120a-c88-s111-g137' + GROUND137.key + '-c143' + CAMP143.key + '-s146' + SHADE146.key + '-w154' + WET154.key + JSON.stringify(WET154.shade) + '-wind56k' + WIND56.key + '-f60' + FLOOR60.key + (low ? 'L' : '') + (earth ? 'E' : '');
+  groundMat.customProgramCacheKey = () => 'ground31blade2root1sward1path2wx1g45a-w47-p51-t85-l87-l87b1-penv1-b116-t118-m120a-c88-s111-g137' + GROUND137.key + '-c143' + CAMP143.key + '-s146' + SHADE146.key + '-w154' + WET154.key + JSON.stringify(WET154.shade) + '-wind56k' + WIND56.key + '-f60' + FLOOR60.key + (low ? 'L' : '') + (earth ? 'E' : '') + (dust386GL ? 'w386' : '');
   const ground = new THREE.Mesh(geo, !(GROUND364.on && assets.ground364 && earth) ? groundMat : groundFar364({ far: assets.ground364, photo: floor, earth, size, z: 38,
     uniforms: { uSwCloud: { value: cloudTex }, uSwTime: swTime, uContact: { value: contactTex }, uCrown: { value: crownTex }, uWxWet: WX_UNIFORMS.uWxWet, uS146V: S146_U, uW154: W154_U },
     cloud: `uniform sampler2D uSwCloud; uniform float uSwTime;
       float cloud364(vec2 wp) { return 1.0 - ${CLOUD_SHADOW.dark.toFixed(2)} * textureLod(uSwCloud, (wp - vec2(${swF4(swDrift[0] * CLOUD_SHADOW.speed)}, ${swF4(swDrift[1] * CLOUD_SHADOW.speed)}) * uSwTime) / ${CLOUD_SHADOW.tile.toFixed(1)}, 0.0).r; }\n`,
-    declare: 'uniform sampler2D uContact; uniform sampler2D uCrown; uniform float uWxWet; uniform vec4 uW154;\n' + S146_DECL + PATH_BED_GLSL,
+    declare: 'uniform sampler2D uContact; uniform sampler2D uCrown; uniform float uWxWet; uniform vec4 uW154;\n' + S146_DECL + PATH_BED_GLSL + dust386GL, dust: dust386GL ? gain386('phone') : '',
     contact: `texture2D(uContact, (vGPos + ${(size / 2).toFixed(1)}) / ${size.toFixed(1)}).r`,
     wet: `mix(${WEATHER.wetGround.grass.toFixed(2)}, ${WEATHER.wetGround.path.toFixed(2)}, pathM)`, shade: SHADE364_GLSL }));
   ground.position.z = 38;
@@ -4901,7 +4910,8 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
     return n !== 'Rock' && assets.props.getObjectByName(n) ? n : 'Rock';
   };
   const overSand321 = (x, z) => (DOOR321.on && WIDE281.on && x > WIDE281.x0 + 6 && z > WIDE281.walk.z0 - 6 && z < WIDE281.walk.z1 + 6) || (SEA329.on && x < -58 && (x < SEA329.x0 || z > -30))
-    || (SOUTH361.on && z < (x > 44 ? -23.5 : -31) && x < 72);
+    || (SOUTH361.on && z < (x > 44 ? -23.5 : -31) && x < 72)
+    || farOut386(x, z);
   const place = (file, name, x, z, rot = 0, scale = 1, r = 0, keepRock = false) => {
     const isRock = name === 'Rock';
     if (isRock && !keepRock) name = rock73Name(x, z);
@@ -13761,10 +13771,12 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
       };
       for (const [x, z0, z1] of FREE218.closures) {
         const s = 1.1, half = 3.3 * s, n = Math.max(1, Math.round((z1 - z0) / (2 * half)));
-        for (let i = 0; i < n; i++) outcrop218(x, z0 + half + i * ((z1 - z0 - 2 * half) / Math.max(1, n - 1)), Math.PI / 2, s);
+        const way8 = WAY386.on && x === WAY386.lane;
+        for (let i = 0; i < (way8 ? 1 : n); i++) outcrop218(x, z0 + half + i * ((z1 - z0 - 2 * half) / Math.max(1, n - 1)), Math.PI / 2, s);
         for (let i = 1; i < n; i++) {
           const jz = z0 + half + (i - 0.5) * ((z1 - z0 - 2 * half) / Math.max(1, n - 1));
-          if (has('Rock')) place('props', 'Rock', x + 0.4, jz, r() * 6.28, 1.25, 0);
+          const a8 = has('Rock') ? r() * 6.28 : 0; if (way8) continue;
+          if (has('Rock')) place('props', 'Rock', x + 0.4, jz, a8, 1.25, 0);
           col({ x, z: jz, r: 1.2, rock: true, keep218: true });
         }
         free218.closures++;

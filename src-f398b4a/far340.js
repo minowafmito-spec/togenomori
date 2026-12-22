@@ -4,6 +4,7 @@ import { RIDGE373 } from './ridge373.js';
 import { DESERT291 } from './desert291.js';
 import { RIM287, WIDE281 } from './wide281.js';
 import { JOIN385 } from './valley-data.js';
+import { WAY386, sheet386, slope386, lip386, bandOut386 } from './way386.js';
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const FAR340 = {
   on: !/[?&](bug340|far340)=0\b/.test(Q),
@@ -74,6 +75,12 @@ export function south385(x, z, heightAt) {
   const k = sstep(S.join[0], S.join[1], z);
   return k > 0 ? h + (far340H(x, z, heightAt) - h) * k : h;
 }
+export function south386(x, z, heightAt) {
+  const F = FAR340, S = F.south, k = sstep(S.join[0], S.join[1], z);
+  if (z > F.z0) return far340H(x, z, heightAt) - 0.2 * (z - F.z0);
+  const h = sheet386(x, z, heightAt, drift385(x, z));
+  return k > 0 ? h + (far340H(x, z, heightAt) - h) * k : h;
+}
 function meshesOf(node) {
   if (!node) return [];
   node.updateMatrixWorld(true);
@@ -118,7 +125,16 @@ export function buildFar340(d) {
   const vg = scene.getObjectByName('Valley ground'), gmat = vg && vg.material && !Array.isArray(vg.material) ? vg.material : null;
   const C = RIDGE373.on && DESERT291.on && RIM287.apron ? F.cols.concat(RIDGE373.tuck) : F.cols;
   const mat = gmat || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, name: 'Far340 Ground' });
-  const groundOf = (C, z0, nr, st, hOf, name) => {
+  const seamOf = () => {
+    const S = new Map(), K = ['aV', 'aF', 'aT', 'aZ', 'aL'];
+    scene.traverse((o) => {
+      if (!o.isMesh || o.name !== 'Valley ground' || !o.geometry.attributes.aV) return;
+      const A = o.geometry.attributes, P = A.position;
+      for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - WAY386.x0) < 0.01 && P.getZ(i) < 156) S.set(Math.round(P.getZ(i) * 2), K.map((k) => (A[k] ? Array.from(A[k].array.subarray(i * A[k].itemSize, (i + 1) * A[k].itemSize)) : null)));
+    });
+    return S;
+  };
+  const groundOf = (C, z0, nr, st, hOf, name, own = null) => {
     const nc = C.length, nv = nc * nr;
     const H = new Float32Array(nv);
     for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) H[r * nc + c] = hOf(C[c], z0 + r * st);
@@ -126,7 +142,8 @@ export function buildFar340(d) {
     for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
       const k = r * nc + c, x = C[c], z = z0 + r * st, h = H[k];
       const cl = Math.max(0, c - 1), cr = Math.min(nc - 1, c + 1), rd = Math.max(0, r - 1), ru = Math.min(nr - 1, r + 1);
-      const gx = (H[r * nc + cr] - H[r * nc + cl]) / Math.max(1e-3, C[cr] - C[cl]), gz = (H[ru * nc + c] - H[rd * nc + c]) / Math.max(1e-3, (ru - rd) * st);
+      let gx = (H[r * nc + cr] - H[r * nc + cl]) / Math.max(1e-3, C[cr] - C[cl]), gz = (H[ru * nc + c] - H[rd * nc + c]) / Math.max(1e-3, (ru - rd) * st);
+      if (own && z < WAY386.z[1]) { const g8 = own.slope(x, z); gx = g8[0]; gz = g8[1]; }
       const l = Math.hypot(gx, 1, gz);
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
       nrm[k * 3] = -gx / l; nrm[k * 3 + 1] = 1 / l; nrm[k * 3 + 2] = -gz / l;
@@ -135,9 +152,11 @@ export function buildFar340(d) {
       const grav = 0.35 * sstep(0.6, 0.85, vnoise340(x * 0.05 + 7.2, z * 0.05 + 3.9)) * (1 - rock);
       aV[k * 4] = rock; aV[k * 4 + 1] = grav; aV[k * 4 + 2] = 40; aV[k * 4 + 3] = 0;
       aT[k * 2] = sstep(0.38, 0.66, vnoise340(x * 0.045 + 1.3, z * 0.045 + 9.1)) * (1 - rock); aT[k * 2 + 1] = 0;
-      if (z <= F.north && x > 51 && x < 56.5) { const top = fin(heightAt(51.9, z)), lowH = fin(heightAt(F.lip[1] + 1.6, z), top); aL[k] = sstep(51.2, 52.6, x) * (1 - sstep(54.2, 56.4, x)) * sstep(1.5, 4.5, top - lowH); }
+      if (z <= F.north && x > 51 && x < 56.5) { const top = fin(heightAt(51.9, z)), lowH = fin(heightAt(F.lip[1] + 1.6, z), top); aL[k] = sstep(51.2, 52.6, x) * (1 - sstep(54.2, 56.4, x)) * sstep(1.5, 4.5, top - lowH) * lip386(z); }
       const g = 0.55 + 0.45 * vnoise340(x * 0.06, z * 0.06);
       col[k * 3] = (0.2 + 0.18 * rock) * g; col[k * 3 + 1] = (0.22 + 0.1 * rock) * g; col[k * 3 + 2] = (0.12 + 0.18 * rock) * g;
+      const s8 = own && x < 59 ? own.seam.get(Math.round(z * 2)) : null;
+      if (s8) { const w8 = 1 - sstep(52.4, 57.5, x + 2.4 * (vnoise340(x * 0.5, z * 0.5) - 0.5)); [[aV, 4], [aF, 1], [aT, 2], [aZ, 4], [aL, 1]].forEach(([B8, n8], j) => { if (s8[j]) for (let e = 0; e < n8; e++) B8[k * n8 + e] += (s8[j][e] - B8[k * n8 + e]) * w8; }); }
     }
     const idx = new Uint32Array((nr - 1) * (nc - 1) * 6);
     let q = 0;
@@ -156,7 +175,8 @@ export function buildFar340(d) {
   };
   F.n.verts = 0;
   groundOf(C, F.z0, Math.floor((F.z1 - F.z0) / F.st) + 1, F.st, (x, z) => far340H(x, z, heightAt), 'Far340 Ground');
-  if (JOIN385.on) { const S = F.south; groundOf(S.cols, S.z0, Math.round((F.z0 - S.z0) / S.st) + 1, S.st, (x, z) => south385(x, z, heightAt), 'Far340 Ground South'); }
+  if (WAY386.on) { const S = F.south, W = WAY386.sheet; groundOf(W.cols, S.z0, Math.round((F.z0 - S.z0) / W.st) + 3, W.st, (x, z) => south386(x, z, heightAt), 'Far340 Ground South', { seam: seamOf(), slope: (x, z) => slope386(x, z, heightAt) }); }
+  else if (JOIN385.on) { const S = F.south; groundOf(S.cols, S.z0, Math.round((F.z0 - S.z0) / S.st) + 1, S.st, (x, z) => south385(x, z, heightAt), 'Far340 Ground South'); }
   const hAt = (x, z) => far340H(x, z, heightAt);
   const slopeAt = (x, z) => { const e = 1.5; return Math.hypot(hAt(x + e, z) - hAt(x - e, z), hAt(x, z + e) - hAt(x, z - e)) / (2 * e); };
   const T = (n) => (assets && assets.trees && assets.trees.getObjectByName(n)) || null;
@@ -191,7 +211,8 @@ export function buildFar340(d) {
       const x = bx + (rb() - 0.5) * 2 * bj, s = sr[0] + (sr[1] - sr[0]) * rb();
       const y = fin(heightAt(Math.min(x, 51.9), z)) - sink * s;
       if (!Number.isFinite(y)) continue;
-      list.push([x, y, z, rb() * 6.2832, s]);
+      const p = [x, y, z, rb() * 6.2832, s];
+      if (!bandOut386(name, x, z, hash(x, z))) list.push(p);
     }
     F.n.band += lodScatter(root, 'Band ' + name, meshesOf(node), meshesOf(P(farName)), list, { cell: B.cell, near: low ? B.near[0] : B.near[1], cut: low ? B.cut[0] : B.cut[1], shadow: !low && /Rock|Boulder/.test(name) });
   }

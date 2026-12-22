@@ -1,4 +1,5 @@
 import { SOUTH361, climb361, edge361 } from './south361.js';
+import { WAY386 } from './way386.js';
 import { SEA329, inSea329, edge329 } from './sea329.js';
 const Q = typeof location !== 'undefined' ? location.search : '';
 const fin = Number.isFinite;
@@ -79,7 +80,7 @@ export function thornPath294(C, R, W, east = SEA329.on) {
   if (!east) out.push([[xa, zs], [xa, zn]]);
   if (!(SOUTH361.on && east && des)) out.push([[xa, zs], [des ? W.north[0] + 2 : C.maxX - T.in, zs]]);
   if (!des) out.push([[C.maxX - T.in, zs], [C.maxX - T.in, zn]]);
-  else {
+  else if (!WAY386.on) {
     const xw = W.x0 - T.west, zd = W.maxZ - T.in;
     out.push([[xw, zd], [W.back[1] + 0.5, zd]]);
     out.push([[xw, zd], [xw, R.north + 0.5]]);
@@ -110,7 +111,7 @@ export function thornIn294(x, z, C, R, W, east = SEA329.on) {
   if (SOUTH361.on && east && W && W.on && z < -27 && (x < 54 || climb361(x, z))) return edge361(x, z) > 0;
   if ((!east && x < C.minX + T.in) || z < C.minZ + T.southIn) return false;
   if (R && R.fall && R.gap && z > R.fall[0] - T.north && (x < R.gap[0] - T.gapSide || x > R.gap[1] + T.gapSide)) return false;
-  if (W && W.on) return !(x > W.x0 - T.west && z > W.maxZ - T.in && x < W.back[1] + 0.5);
+  if (W && W.on) return WAY386.on || !(x > W.x0 - T.west && z > W.maxZ - T.in && x < W.back[1] + 0.5);
   return x <= C.maxX - T.in;
 }
 export function treedState294() { return { t: 0, c: 0, off: 0, phase: '', bolt: false }; }

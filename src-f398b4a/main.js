@@ -131,6 +131,7 @@ import { card340, cardMesh340 } from './area229.js';
 import { buildFar340 } from './far340.js';
 import { ridgeOpen373, ridgeSide373 } from './ridge373.js';
 import { buildRidge373 } from './ridge373-view.js';
+import { bank386, reach386 } from './way386.js';
 import { AREA227_ICONS, AREA227_ITEMS, GAMA_IDS, hiddenArea227, area227State } from './area227-data.js';
 import { createTrap264 } from './trap264.js';
 import { TRAP264, TRAP264_IDS, TRAP264_ICONS, trap264State } from './trap264-data.js';
@@ -2851,7 +2852,7 @@ function env238Of() {
   return {
     h: heightAt, cols: world.colliders,
     blocked: (ax, az, bx, bz) => (az < 109.5 || bz < 109.5 || inSea329(bx, bz) || inSea329(ax, az) || ridgeSide373(bx) || ridgeSide373(ax)) && free218Blocked(ax, az, bx, bz, heightAt, REACH240.on && SWIM238.on),
-    climbable: (x, z) => inSea329(x, z) || climb361(x, z) || ridgeOpen373(x, z, 1.5) || (z > LAYOUT.gateZ + 2 || (DESERT291.on && x > 140) || (CLIMB294.on && !camp294(x, z))) && (z > 108 ? ((REACH240.on && z > AREA227.carveZ) || valleyWall238(x, z) < 0.3) && !face245(x, z) : CLIMB294.on ? rimDes291(x, z) < 0.05 : rimRise218(x, z) < 0.05),
+    climbable: (x, z) => inSea329(x, z) || climb361(x, z) || ridgeOpen373(x, z, 1.5) || (z > LAYOUT.gateZ + 2 || (DESERT291.on && x > 140) || (CLIMB294.on && !camp294(x, z))) && (z > 108 ? ((REACH240.on && z > AREA227.carveZ) || valleyWall238(x, z) < 0.3) && !face245(x, z) : CLIMB294.on ? rimDes291(x, z) < 0.05 : rimRise218(x, z) < 0.05) || bank386(x, z),
     refuses: CLIMB294.on ? refuses294 : null, wet: CLIMB294.on ? () => wx.target === 'rain' : null,
     camp: CLIMB294.on ? camp294 : null,
     reach: REACH240.on ? reachAt245 : null,
@@ -3281,6 +3282,7 @@ function reach240Build() {
 function reach240At(x, z) {
   if (climb361(x, z)) return Infinity;
   if (ridgeOpen373(x, z, 1.5)) return Infinity;
+  if (reach386(x, z)) return Infinity;
   if (CLIMB294.on && (!(z > 108.5) || !valley)) return rimDes291(x, z) < 0.05 ? Infinity : -Infinity;
   if (!(z > 108.5) || !valley) return rimRise218(x, z) < FREE218.rimCap ? Infinity : -Infinity;
   if (!R240.built) reach240Build();

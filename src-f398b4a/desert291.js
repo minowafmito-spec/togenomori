@@ -7,6 +7,7 @@ import { FACE354 } from './face354.js';
 import { CLIFF360, in360, share360, fan360, land360, wall360 } from './cliff360.js';
 import { SOUTH361 } from './south361.js';
 import { corner361, cornerZ361, cornerK361, EDGE362 } from './coast361.js';
+import { WAY386 } from './way386.js';
 import { RIDGE373, northZ373, ridgeOpen373 } from './ridge373.js';
 import { AIR359 } from './air359.js';
 import { SPIRE316, near316, near321, crown316 } from './spire316.js';
@@ -768,6 +769,7 @@ for (const s of DESERT291.spots) {
 }
 if (EDGE362.on) DESERT291.places.push(...EDGE362.places);
 if (RIDGE373.on) DESERT291.places.push(RIDGE373.place);
+if (WAY386.on) DESERT291.places.push(WAY386.place);
 export function poi291() {
   const D = DESERT291, F = D.feat, o = [];
   const add = (id, kind, x, z, r = 0) => o.push({ id, kind, x, z, r });

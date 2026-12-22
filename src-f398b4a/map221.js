@@ -7,6 +7,7 @@ import { HEAD348, rim348 } from './head348.js';
 import { SOUTH361, WAYS361, CAMPWAY361, brink361, southLand361 } from './south361.js';
 import { SEA329, STACKS329, WAYS329, inSea329, seaH329, seaLand329, edge329 } from './sea329.js';
 import { CLIMB294, thornIn294 } from './climb294.js';
+import { WAY386, bank386, lane386 } from './way386.js';
 import { RIDGE373, ridgeOpen373, viewMore373 } from './ridge373.js';
 import { VALLEY, ROUTE, NPCS, valleyReach, valleyGrid, valleyWaterLevel } from './valley-data.js';
 import { FIELD218_PLACES, restKey, forgeKey } from './field218-data.js';
@@ -237,6 +238,7 @@ export function createMap221(d) {
   function walkAt(x, z) {
     if (inSea329(x, z)) return edge329(x, z) < 0 || Math.max(Math.abs(seaH329(x + 0.8, z) - seaH329(x - 0.8, z)), Math.abs(seaH329(x, z + 0.8) - seaH329(x, z - 0.8))) > 2 ? -1 : 1;
     if (SOUTH361.on && x >= 54 && x < 72 && z < -24 && z > -432 && x < brink361(z)) return 1;
+    if (WAY386.on && ((x > WAY386.x0 && x < 80 && ridgeOpen373(x, z, 1)) || bank386(x, z) || lane386(x, z))) return 0.6;
     const des = WIDE281.on && x > WIDE281.x0 - 2;
     if (AREA227.on && z > AREA227.seam && !des) return Math.max(area227WalkAt(x, z), top8(x, z));
     if (z > VALLEY.z0 + 0.5 && !des) {

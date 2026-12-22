@@ -4,6 +4,8 @@ import { heightAt, resolveCircle, WADE65, lakeDepthAt218, brook65At } from './wo
 import { springDepth302 } from './spring302.js';
 import { OUT297, outerDepth297, outerRule297, rideSlope297 } from './land297-run.js';
 import { HEAD348 } from './head348.js';
+import { WAY386 } from './way386.js';
+import { ridgeOpen373 } from './ridge373.js';
 import { SOUTH361, brink361, passW361 } from './south361.js';
 import { SEA329, inSea329, seaH329, seaDepth329, edge329 } from './sea329.js';
 import { WIDE281, desertOpen281 } from './wide281.js';
@@ -145,13 +147,14 @@ export async function createMount238(d) {
       if (inSea329(x, z)) return edge329(x, z) > 0.9;
       if (SOUTH361.on && z < -22 && (x > 52 ? x < brink361(z) - 1.6 && z > -426 : passW361(x, z) > 0.84 && z > -33)) return true;
       if (SEA329.on && z <= 108.5 && x < -FREE218.clamp.maxX) return z > SEA329.west.z0 && rimRise218(x, z) < 0.4;
+      if (WAY386.on && z > 95 && ridgeOpen373(x, z, -1.4)) return true;
       if (DESERT291.on && x > WIDE281.x0 - 2) return desertOpen291(x, z) && rimRise218(x, z) < 0.4 && !mesaAt291(x, z, 1.4);
       if (WIDE281.on && x > WIDE281.x0 - 2) return desertOpen281(x, z) && rimRise218(x, z) < 0.4;
       if (z <= 108.5) return Math.abs(x) <= FREE218.clamp.maxX && z >= FREE218.clamp.minZ && rimRise218(x, z) < 0.4;
       if (AREA227.on && z > AREA227.seam && AREA227.bowl && heightAt(x, z) > AREA227.bowl.floor + 3.6) return HEAD348.on && z < HEAD348.gate[1] - 1 && Math.abs(x + 12) < 59;
       return true;
     },
-    steep: (z, x) => z > 108 || inSea329(x, z) || (DESERT291.on && rock291(x, z)),
+    steep: (z, x) => z > 108 || inSea329(x, z) || (WAY386.on && z > 95 && ridgeOpen373(x, z)) || (DESERT291.on && rock291(x, z)),
   };
   function bodyCols() {
     if (S.jT > 0) return jump.cols || colliders;

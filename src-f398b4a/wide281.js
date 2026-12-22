@@ -4,6 +4,7 @@ const Q281 = typeof location !== 'undefined' ? new URLSearchParams(location.sear
 import { air360 } from './cliff360.js';
 import { DOOR321 } from './spire316.js';
 import { outerK297 } from './land297-run.js';
+import { WAY386 } from './way386.js';
 export const WIDE281 = {
   on: !(Q281 && (Q281.get('wide281') === '0' || Q281.get('free218') === '0')),
   name: '西の砂丘',
@@ -150,5 +151,5 @@ export function desertK281(x, z) {
   const W = WIDE281;
   if (!W.on || !Number.isFinite(x + z)) return 0;
   x = air360(x, z);
-  return (DOOR321.on && z < 100 ? sstep(W.x0 - 6, W.x0 + 24, x) : sstep(W.x0 + 6, W.x0 + 40, x)) * (1 - outerK297(x));
+  return (DOOR321.on && z < (WAY386.on ? 150 : 100) ? sstep(W.x0 - 6, W.x0 + 24, x) : sstep(W.x0 + 6, W.x0 + 40, x)) * (1 - outerK297(x));
 }

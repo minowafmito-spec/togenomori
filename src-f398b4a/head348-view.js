@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HEAD348, shares348, cover348 } from './head348.js';
 import { NORTH349, shares349 } from './north349.js';
+import { WAY386, sand386 } from './way386.js';
 const LIFT = 0.03, WHOLE = 0.995;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -16,7 +17,7 @@ export function layTops348({ scene, ground, node, heightAt, group }) {
     const b = 1 - sstep(0.5, 9.5, x - HEAD348.x0);
     if (b > 0 && node(z, E)) for (let c = 0; c < 5; c++) S[c] += (E[c] - S[c]) * b;
     A.position.set([x, y + LIFT, z], k * 3); A.normal.set([nx, ny, nz], k * 3); A.aSand.set([0, 1, 1], k * 3);
-    A.aLand291.set([S[3], 0, 0, 0], k * 4); A.aOut297.set([S[0], S[1], 0, S[2]], k * 4); A.aLk297.set([cov, 0, S[4], 1], k * 4);
+    A.aLand291.set([S[3], z < 200 ? sand386(x, z) : 0, 0, 0], k * 4); A.aOut297.set([S[0], S[1], 0, S[2]], k * 4); A.aLk297.set([cov, 0, S[4], 1], k * 4);
   };
   const arrays = (n) => ({ position: new Float32Array(n * 3), normal: new Float32Array(n * 3), aSand: new Float32Array(n * 3), aLand291: new Float32Array(n * 4), aOut297: new Float32Array(n * 4), aLk297: new Float32Array(n * 4) });
   const lay = (A, I, parent, name) => {
@@ -65,6 +66,7 @@ export function layTops348({ scene, ground, node, heightAt, group }) {
   const W0 = HEAD348.brow, side = (x) => 1 - sstep(0.5, 12, x - HEAD348.x0), brow = (x, z) => Math.max(side(x), sstep(W0[0], W0[1], z + (NORTH349.on ? 3.2 : 1.6) * Math.sin(x * 0.37) * Math.sin(x * 0.11 + 2)));
   strip(HEAD348.x0, HEAD348.x0 + 13, N0, W0[0] - 2, 0.5, side);
   strip(HEAD348.x0, 52, W0[0] - 2, 440, 0.5, brow);
+  if (WAY386.on) { const T = WAY386.turf; strip(HEAD348.x1, T.x1, T.z[0] - 2, T.z[3] + 1.5, 0.5, cover348); }
   scene.traverse((o) => {
     if (!o.isMesh || o.name !== 'Area227 Ground' || !o.geometry.index) return;
     const P = o.geometry.attributes.position, I0 = o.geometry.index, rest = [], e = 0.5, zb = W0[1] + 2;

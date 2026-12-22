@@ -38,13 +38,14 @@ export function groundFar364(d) {
       diffuseColor.rgb *= texture2D(uFar364, (vGPos + ${(d.size / 2).toFixed(1)}) / ${d.size.toFixed(1)}).rgb
         * mix(1.0, clamp(mix(grain364(map, vMapUv), grain364(uEarth364, mat2(0.6, 0.8, -0.8, 0.6) * vMapUv * 1.6), pathM), 0.3, 2.4), ${GROUND364.grain.toFixed(2)});
       diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.45 * w4S * (1.0 - smoothstep(0.9, 1.5, w4D))), mix(vec3(0.115, 0.105, 0.088), vec3(0.24, 0.225, 0.195), gH(w4C + 23.0)), w4T);
-      float gContact = ${d.contact};`)
+${d.dust ? `      { vec2 w8 = vec2(vGPos.x, vGPos.y + ${d.z.toFixed(1)}); float du8 = dust386(w8); if (du8 > 0.003) diffuseColor.rgb = mix(diffuseColor.rgb, sand386(w8) * ${d.dust}, du8); } // WAY386 the desert's sand on the bank's back slope
+` : ''}      float gContact = ${d.contact};`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(normal + (viewMatrix * vec4(w4N.x, 0.0, w4N.y, 0.0)).xyz);')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       reflectedLight.directDiffuse *= vSwCloud;
       if (uWxWet > 0.001) { float w4G = uWxWet * ${d.wet}; reflectedLight.directDiffuse *= 1.0 - w4G; reflectedLight.indirectDiffuse *= 1.0 - w4G; }
 ${d.shade()}`);
   };
-  m.customProgramCacheKey = () => 'ground364b';
+  m.customProgramCacheKey = () => 'ground364b' + (d.dust ? 'w386' : '');
   return m;
 }

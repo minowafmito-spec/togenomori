@@ -10,6 +10,7 @@ import { sandPatch285 } from './desert285-glsl.js';
 import { RIPPLE358, U358, ripples358, grain358GLSL } from './ripple358.js';
 import { UP358, pan358GLSL } from './pan358.js';
 import { JOIN385 } from './valley-data.js';
+import { WAY386, wayGL386 } from './way386.js';
 import { CUT350 } from './cut350.js';
 import { DESERT287 } from './desert287-data.js';
 import { sandGrain287, sandFace287, sandShade287, sandNight365 } from './desert287-glsl.js';
@@ -73,7 +74,7 @@ vec3 nW281 = vec3(0.0, 1.0, 0.0);`)
     float pt = n281(p * 0.3 + 4.0) * 0.55 + n281(p * 1.1) * 0.3 + n281(p * 4.0) * 0.15;
     if (pt > cov * 1.15 - 0.08) discard;
   }
-${JOIN385.on ? `  // JOIN385 past the forest ground's north end (z 108) the drifts' edge runs on back to the tops' west end, over far340.js's ground
+${WAY386.on ? wayGL386(WIDE281.seam, JOIN385.drift) : JOIN385.on ? `  // JOIN385 past the forest ground's north end (z 108) the drifts' edge runs on back to the tops' west end, over far340.js's ground
   // (nor its first cell along the tops, which comes down to the sand from their own height: far340.js's lip lies there)
   if (p.x > 53.0 && p.x < 55.3 && p.y >= 108.0 && p.y < 154.0) discard;
   if (p.x > 53.0 && p.x < ${WIDE281.seam.toFixed(1)} && p.y >= 108.0 && p.y < 122.0) {
@@ -130,7 +131,7 @@ ${JOIN385.on ? `  // JOIN385 past the forest ground's north end (z 108) the drif
   if (ed < 0.999) {
     float patchy = n281(p * 0.21) * 0.6 + n281(p * 0.9) * 0.4;
     float g = (1.0 - ed) * smoothstep(0.25 + 0.5 * ed, 0.6 + 0.35 * ed, patchy)
-      * smoothstep(${(WIDE281.seam - 1).toFixed(1)}, ${(WIDE281.seam + 4).toFixed(1)}, p.x); // (the drifts over the forest ground: sand)
+      * smoothstep(${(WIDE281.seam - 1).toFixed(1)}, ${(WIDE281.seam + 4).toFixed(1)}, p.x)${WAY386.on ? ' * (1.0 - smoothstep(90.0, 104.0, p.y))' : ''}; // (the drifts over the forest ground: sand) (WAY386 nor up on the north ridge and the way: green stains on bare sand)
     col = mix(col, mix(${v3(lin(S.soil))}, ${v3(lin(S.grass))}, smoothstep(0.4, 0.8, patchy)), g);
   }
   /*285A*/
@@ -175,7 +176,7 @@ roughnessFactor = mix(roughnessFactor, 0.82, vSand281.x);`);
     if (D285) sh.fragmentShader = sandPatch285(sh.fragmentShader, '(1.0 - pan) * (1.0 - 0.75 * lee) * (1.0 - smoothstep(0.12, 0.28, slope)) * smoothstep(0.2, 0.8, ed) * (1.0 - vSand281.z) * (1.0 - smoothstep(0.02, 0.35, vSand281.z * 4.0) * smoothstep(0.05, 0.15, slope)) * (1.0 - smoothstep(' + (RIPPLE358.on ? '0.24, 0.46' : '0.08, 0.2') + ', abs(dot(gN.xz, cw))))', v3(lin(S.pale)));
     if (D287) sh.fragmentShader = sh.fragmentShader.replace('/*285A*/', sandFace287() + '\n  /*285A*/');
   };
-  m.customProgramCacheKey = () => 'sand281-1' + (CUT350.on ? '-350' : '') + (D283 ? '-283' : '') + (D285 ? '-285' : '') + (D287 ? '-287' : '') + (D285 && RIPPLE358.on ? '-358' : '') + (D287 && DESERT287.shade.grey > 0 ? '-365' : '');
+  m.customProgramCacheKey = () => 'sand281-1' + (CUT350.on ? '-350' : '') + (D283 ? '-283' : '') + (D285 ? '-285' : '') + (D287 ? '-287' : '') + (D285 && RIPPLE358.on ? '-358' : '') + (D287 && DESERT287.shade.grey > 0 ? '-365' : '') + (WAY386.on ? '-386' : '');
   return m;
 }
 export function buildSandGround281({ scene, heightAt, low }) {

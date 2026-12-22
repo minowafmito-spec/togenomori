@@ -9,6 +9,8 @@ import {
   NUSHI211W,
 } from './valley-data.js';
 import { JOIN385 } from './valley-data.js';
+import { WAY386, dustGL386, gain386 } from './way386.js';
+import { WIDE281 } from './wide281.js';
 import { SEA329 } from './sea329.js';
 import { SOUTH361 } from './south361.js';
 import { createNpcs, createDialogue } from './npc.js';
@@ -689,7 +691,7 @@ function groundMaterial(assets) {
 uniform sampler2D uVFloor; uniform sampler2D uVEarth; uniform sampler2D uVGrav; uniform sampler2D uVGravN;
 varying vec4 vV; varying vec3 vVW; varying vec3 vVN; varying float vF;${SHELF209.on ? '\nvarying float vL;' : ''}${GROUND195.on ? '\nvarying vec2 vT;' : ''}${GROUND200.on ? '\nvarying vec4 vZ; float v2Rec = 0.0;' : ''}${GROUND204.on ? '\nuniform float uV204Wet;' : ''}${LOOK235.on ? '\nuniform vec4 uL235; uniform vec3 uL235F;' : ''}${L242 ? '\nuniform sampler2D uC242T; uniform vec4 uC242;' : ''}
 float v1Rough = 0.95; float v1H = 0.0; float v1Aa = 1.0; float v1RMin = 0.0; vec2 v1Gs = vec2(0.0);${LOOK191.on ? '\nfloat mud191 = 0.0; float pud191 = 0.0; float h191 = 0.0;' : ''}
-${GLSL_NOISE}`)
+${GLSL_NOISE}${WAY386.on ? dustGL386(WIDE281.seam, JOIN385.drift) : ''}`)
       .replace('#include <map_fragment>', `
 {
   vec3 wp = vVW; vec3 wn = normalize(vVN); vec3 an = abs(wn);
@@ -1082,7 +1084,10 @@ ${LOOK186.on ? `  // LOOK186 scree: the foot of a wall and the steep apron under
   // light on its pale albedo kept a fainter arc)
   v2Rec = (1.0 - smoothstep(0.62, 0.8, an.y)) * step(112.0, wp.z) * (1.0 - bk385) * (1.0 - flatK) * smoothstep(0.35, 0.7, rockW);
   col = mix(col, ${RECESS235} * (0.7 + 0.5 * v1fbm(wp.xz * 0.8 + wp.y * 0.6)), v2Rec * (1.0 - rec6) * 0.88);` : ''}
-  v1H = mix(v1H, (bOn * 0.05 + bOn2 * 0.02) * v1bl(5.0) + sgl * 0.02, scrK);${L242 ? `
+${WAY386.on ? `  // (WAY386 a stone's edge was 2 cm wide and 5 high: the relief drew it as a black line round each, dotted where it fell between two
+  // pixels. A broken stone's bevel, never narrower than three of them)
+  float hb8 = step(0.4, fract(sb.y * 5.7)) * smoothstep(0.02, min(0.6 + 30.0 * px, 0.95), sb.x), hb9 = step(0.45, fract(sb2.y * 3.9)) * smoothstep(0.02, min(0.6 + 70.0 * px, 0.95), sb2.x) * aaS;
+  v1H = mix(v1H, (hb8 * 0.028 + hb9 * 0.011) * v1bl(5.0) + sgl * 0.02, scrK);` : '  v1H = mix(v1H, (bOn * 0.05 + bOn2 * 0.02) * v1bl(5.0) + sgl * 0.02, scrK);'}${L242 ? `
   // LOOK242 a steep face (about 55 deg and over) as the cliff pieces' own rock: their colour map on the face's two
   // upright planes (fine, its place shifted by the slow noises above; and broad for the tone: q=high), in the beds,
   // joints and fractures computed above, moss on the beds' ledges, all of it in the bump; the sun given back
@@ -1142,14 +1147,17 @@ ${low242 ? `    vec3 a242 = texture2D(uC242T, ruv * ${F242.scale[0].toFixed(3)} 
   // the coarse floor's triangle edges (2 x 2 blocks), and the wet floor's gloss lit each block: in rain the fine
   // relief is all but gone everywhere (the water film), not only on the shelf's flats
   v1Aa *= 1.0 - ${FIX208.rainBump.toFixed(2)} * clamp(uV204Wet, 0.0, 1.0);` : ''}` : ''}
-  diffuseColor.rgb *= col;
+${WAY386.on ? `  // WAY386 the desert's sand over it before the drifts begin
+  float du8 = dust386(wp.xz);
+  if (du8 > 0.003) { col = mix(col, sand386(wp.xz) * ${gain386('gorge')} * (0.94 + 0.12 * v1n(wp.xz * 23.0)), du8); v1H *= 1.0 - du8; v1Gs *= 1.0 - du8; v1Rough = mix(v1Rough, 0.93, du8); v1RMin = max(v1RMin, 0.8 * du8);${GROUND200.on ? ' v2Rec *= 1.0 - du8;' : ''} }
+` : ''}  diffuseColor.rgb *= col;
 }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = v1Rough;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = v1bump(normal, -vViewPosition, v1H, v1Aa);\nnormal = normalize(normal - (viewMatrix * vec4(v1Gs.x, 0.0, v1Gs.y, 0.0)).xyz);')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.roughness = max(material.roughness, v1RMin);')
       .replace('#include <lights_fragment_begin>', GROUND200.on ? (LOOK235.on ? GRAZE235 : GRAZE200) : GRAZE182);
   };
-  mat.customProgramCacheKey = () => 'valley171ground' + (LOOK189.on ? 'look189' : '') + (LOOK191.on ? 'look191' + (LOOK191.low ? 'L' : '') : '') + (GROUND195.on ? 'g195' : '') + (GROUND200.on ? 'g200' : '') + (GROUND204.on ? 'g204' : '') + (SHELF209.on ? 's209' : '') + (LOOK235.on ? 'l235' : '') + (L242 ? 'l242' + (low242 ? 'L' : '') : '') + (GORGE251.on && GORGE251.glb ? 'g251' : '');
+  mat.customProgramCacheKey = () => 'valley171ground' + (LOOK189.on ? 'look189' : '') + (LOOK191.on ? 'look191' + (LOOK191.low ? 'L' : '') : '') + (GROUND195.on ? 'g195' : '') + (GROUND200.on ? 'g200' : '') + (GROUND204.on ? 'g204' : '') + (SHELF209.on ? 's209' : '') + (LOOK235.on ? 'l235' : '') + (L242 ? 'l242' + (low242 ? 'L' : '') : '') + (GORGE251.on && GORGE251.glb ? 'g251' : '') + (WAY386.on ? 'w386' : '');
   return mat;
 }
 function waterMaterial(scene, timeU, ripU, skyU, stoneU, legU) {

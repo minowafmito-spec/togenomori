@@ -1,5 +1,6 @@
 import { vnoise, rnd, clamp, sstep } from './outer297-hash.js';
 import { NORTH349 } from './north349.js';
+import { WAY386, turf386, dry386, sand386, inWay386, wayH386 } from './way386.js';
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const HEAD348 = {
   on: !/[?&](head348|sea329)=0\b/.test(Q),
@@ -17,6 +18,7 @@ export const HEAD348 = {
     [[-33, 221], [-28, 206], [-27, 188], [-29, 173], [-37, 163], [-49, 157], [-60, 150], [-67, 139], [-69, 126], [-76, 122], [-92, 130], [-110, 144], [-126, 158]],
     [[-58, 112], [-72, 112], [-79, 111.5], [-85, 111.6], [-91, 114.6], [-97, 121.5], [-102, 131], [-110, 144]],
     [[35, 303], [33, 284], [31, 262], [32, 240], [37, 227], [45, 214], [44, 203], [37, 193], [29, 184], [28, 166], [30, 148], [34, 133], [38, 122]],
+    ...(WAY386.on ? [WAY386.trail] : []),
   ],
   rimTrees: [],
   n: { pieces: 0, trees: 0, up: 0 },
@@ -59,32 +61,36 @@ export function trail348(x, z) {
     if (Math.min(P[i][1], P[i + 1][1]) - 8 > z || Math.max(P[i][1], P[i + 1][1]) + 8 < z) continue;
     const v = segD(x, z, P[i], P[i + 1]); if (v < d) d = v;
   }
+  if (WAY386.on) { const F = WAY386.rest.at; d = Math.min(d, Math.max(0, Math.hypot(x - F[0], z - F[1]) - WAY386.trod)); }
   return d;
 }
 export function cover348(x, z) {
-  if (!H8.on || !(z > 116) || !(z < H8.north + 0.01) || x < H8.x0 - 0.01 || x > H8.west[1]) return 0;
-  const r = rim348(x, z); if (r < H8.cover[0] - 1.2) return 0;
+  const w8 = turf386(z);
+  if (!H8.on || !(z > 116) || !(z < H8.north + 0.01) || x < H8.x0 - 0.01 || x > H8.west[1] + w8) return 0;
+  const r = rim348(w8 > 0 ? Math.min(x, H8.x1) : x, z); if (r < H8.cover[0] - 1.2) return 0;
   const d = r + 2.4 * (vnoise(SEED, 481, x * 0.3, z * 0.3) - 0.5);
-  return sstep(H8.cover[0], H8.cover[1], d) * (1 - sstep(H8.west[0], H8.west[1], x + 2 * (vnoise(SEED, 482, x * 0.4, z * 0.4) - 0.5)));
+  return sstep(H8.cover[0], H8.cover[1], d) * (1 - sstep(H8.west[0], H8.west[1], x - w8 + 2 * (vnoise(SEED, 482, x * 0.4, z * 0.4) - 0.5)));
 }
 export function grove348(x, z) {
   const E = -x, v = vnoise(SEED, 81, E * 0.042, z * 0.042);
   return sstep(0.42, 0.62, v + 0.06 + 0.24 * sstep(44, 72, E)) * sstep(2.5, 8, rim348(x, z));
 }
 export function shares348(x, z, out) {
-  const d = rim348(x, z), lk = sstep(0.34, 0.66, grove348(x, z)), t = trail348(x, z) + 0.7 * (vnoise(SEED, 483, x * 0.5, z * 0.5) - 0.5);
+  const d = rim348(WAY386.on ? Math.min(x, H8.x1) : x, z), lk = sstep(0.34, 0.66, grove348(x, z)), t = trail348(x, z) + 0.7 * (vnoise(SEED, 483, x * 0.5, z * 0.5) - 0.5);
   const tr = 1 - sstep(0.5, 1.5, t), edge = 1 - sstep(2.5, 9, d);
   out[0] = (1 - 0.65 * lk) * (1 - tr); out[1] = lk * (1 - tr); out[2] = tr;
   out[3] = Math.max(0.85 * edge * sstep(0.4, 0.66, vnoise(SEED, 484, x * 0.24, z * 0.24)), 0.6 * sstep(0.76, 0.9, vnoise(SEED, 485, x * 0.075, z * 0.075))) * (1 - tr);
-  out[4] = clamp(0.7 + 0.28 * lk - 0.26 * edge, 0, 1);
+  out[4] = clamp(0.7 + 0.28 * lk - 0.26 * edge, 0, 1) * (1 - 0.72 * dry386(x, z));
   out[5] = cover348(x, z);
+  if (WAY386.on && x > 50) { const k = 1 - sand386(x, z); out[0] *= k; out[1] *= k; out[3] *= k; }
   return out;
 }
+const wh = (x, z) => (inWay386(x, z) ? wayH386(x, z) : HOST.h(x, z));
 let BAKE = null;
 const SQ = [0, 0, 0, 0, 0, 0];
 export function tuft348(x, z, out) {
-  if (!open348() || !(z > 116) || !(z < H8.north) || x < H8.x0 || x > H8.west[1]) return false;
-  const nx = 125, nz = 187;
+  if (!open348() || !(z > 116) || !(z < H8.north) || x < H8.x0 || x > H8.west[1] + turf386(z)) return false;
+  const nx = WAY386.on ? 133 : 125, nz = 187;
   if (!BAKE) {
     BAKE = new Float32Array(nx * nz * 2);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -94,11 +100,11 @@ export function tuft348(x, z, out) {
   }
   const o = (clamp(Math.round(z - 116), 0, nz - 1) * nx + clamp(Math.round(x - H8.x0), 0, nx - 1)) * 2, e = 0.6;
   out[0] = BAKE[o]; out[1] = BAKE[o + 1];
-  if (out[0] > 0) { const gx = (HOST.h(x + e, z) - HOST.h(x - e, z)) / (2 * e), gz = (HOST.h(x, z + e) - HOST.h(x, z - e)) / (2 * e), l = 1 / Math.sqrt(1 + gx * gx + gz * gz); out[2] = -gx * l; out[3] = -gz * l; if (l < 0.78) out[0] = 0; } else { out[2] = 0; out[3] = 0; }
+  if (out[0] > 0) { const h8 = x > H8.x1 - 1 ? wh : HOST.h, gx = (h8(x + e, z) - h8(x - e, z)) / (2 * e), gz = (h8(x, z + e) - h8(x, z - e)) / (2 * e), l = 1 / Math.sqrt(1 + gx * gx + gz * gz); out[2] = -gx * l; out[3] = -gz * l; if (l < 0.78) out[0] = 0; } else { out[2] = 0; out[3] = 0; }
   return true;
 }
 const SF = [0, 0, 0, 0, 0, 0];
-export const on348 = (x, z) => H8.on && z > 116 && z < H8.north && x >= H8.x0 && x < H8.west[1];
+export const on348 = (x, z) => H8.on && z > 116 && z < H8.north && x >= H8.x0 && x < H8.west[1] + turf386(z);
 export function turf348(x, z) { if (!on348(x, z) || !HOST.h) return -1; shares348(x, z, SF); return (SF[0] + SF[1] - SF[2] * 2 - SF[3] * 0.8) * SF[5]; }
 const pick = (r, L) => { let s = 0; for (const [k, p] of L) { s += p; if (r < s) return k; } return L[L.length - 1][0]; };
 export function pieces348(z0, z1) {
