@@ -51,6 +51,7 @@ import { under334 } from './seafin334.js';
 import { SWIM238 } from './swim238.js';
 import { AIR359 } from './air359.js';
 import { PHONE362, LIVE362 } from './phone362.js';
+import { SHADE380 } from './shade380.js';
 import { GROUND364, groundFar364 } from './ground364.js';
 import { width363 } from './shed363.js';
 import { CLIFF360, sink360, face360, belt360, beltDrop360, flank360 } from './cliff360.js';
@@ -15151,9 +15152,14 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
         }`).replace('#include <fog_fragment>', `#ifdef USE_FOG
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), smoothstep(fogNear, fogFar, vFogDepth));
       #endif`);
+      if (go380 && shader.vertexShader.includes('#include <project_vertex>')) {
+        shader.vertexShader = 'attribute float aReach380;\nvarying float vGo380;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vGo380 = length(mvPosition.xyz) / aReach380;');
+        shader.fragmentShader = 'varying float vGo380;\n' + shader.fragmentShader.replace('#include <premultiplied_alpha_fragment>', `gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), smoothstep(${SHADE380.fade.toFixed(2)}, 1.0, vGo380));\n#include <premultiplied_alpha_fragment>`);
+      }
     };
-    mat.customProgramCacheKey = () => 'contactShade93';
+    mat.customProgramCacheKey = () => 'contactShade93' + (go380 ? '-380' : '');
     const CS = { cells: PHONE362.on ? PHONE362.shade : 6, lift: 0.025 };
+    const go380 = PHONE362.on && SHADE380.on;
     const list = colliders.filter((c) => c.r > 0.2);
     const N = CS.cells + 1, pos = new Float32Array(list.length * N * N * 3), uvs = new Float32Array(list.length * N * N * 2);
     const idx = [];
@@ -15175,8 +15181,10 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
     geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     geo.setIndex(idx);
     geo.computeBoundingSphere();
+    if (go380) geo.setAttribute('aReach380', new THREE.BufferAttribute(new Float32Array(list.length * N * N).fill(SHADE380.far), 1));
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'ContactShade';
+    if (go380) mesh.userData.shade380 = { bodies: list.map((c) => ({ x: c.x, z: c.z, r: c.r, tree: c.thin === true || c.tree295 !== undefined })), per: N * N };
     mesh.renderOrder = -0.5;
     scene.add(mesh);
   }

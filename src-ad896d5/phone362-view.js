@@ -3,6 +3,7 @@ import { PHONE362, LIVE362, reach362, photo362 } from './phone362.js';
 import { card340, cardMesh340 } from './area229.js';
 import { cull253 } from './perf253-view.js';
 import { createShed363, textures363 } from './shed363.js';
+import { step380 } from './shade380.js';
 const fin = Number.isFinite, P = PHONE362;
 if (P.on) THREE.DefaultLoadingManager.setURLModifier(photo362);
 const NEVER = 0, LIVE = 1, STILL = 2, CELL = 3, CARD = 4;
@@ -392,6 +393,7 @@ export function frame362(fogFar, all = false) {
     S.walked += act.length; S.of += n;
   }
   S.frames++; S.ms += performance.now() - t0;
+  step380(S.scene);
 }
 export function walk362(f) {
   const acts = new Map(S.boxes.map((B) => [B.o, B.act]));

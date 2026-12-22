@@ -164,16 +164,74 @@ export function patchGround229(mat) {
   mat.needsUpdate = true;
   return true;
 }
+export const CARD379 = {
+  on: !(typeof location !== 'undefined' && /[?&]card379=0\b/.test(location.search)),
+  gain: {
+    'Pine Needles': [0.24, 0.25, 0.18, 0.13], 'Bark Pine': [0.64, 0.85, 0.95], 'Birch Leaves': [0.18, 0.18, 0.24], 'Bark Birch': [1.04, 0.86, 0.94],
+    'Broad Leaves': [0.17, 0.2, 0.14], 'Bark Broadleaf': [0.84, 0.87, 0.96], 'Beech Leaves': [0.24, 0.2, 0.46], 'Bark Beech': [1.28, 1.12, 1.1],
+    'Sapling Leaves': [0.79, 0.58, 1.6], 'Bark Sapling': [0.71, 0.62, 0.84], 'Snag Wood': [1.07, 0.87, 0.73],
+  },
+  sun: {
+    PineFar: [1.5, 6.3, 0.116, 0.96], BirchFar: [1.2, 9.0, 0.164, 0.6], BroadleafFar: [1.57, 5.4, 0.237, 0.98], BeechFar: [1.7, 6.4, 0.182, 0.62],
+    SaplingFar: [1.09, 3.7, 0.3, 2.5], DeadSnagFar: [1, 0, 0.44, 1], other: [1.3, 6, 0.2, 0.9],
+  },
+  lobe: { lit: 2.2, dark: 1.1, least: 0.15, leaf: [1.04, 1.24], split: [0.98, 1.3], rise: [0.423, 0.391], side: 0.967, most: 6, cut: [0.14, 0.42], far: [50, 160], edge: [0.06, 0.3] },
+};
+const f9 = (v) => Number(v).toFixed(3);
+let smp9 = -1;
+function samples9(renderer) {
+  if (smp9 >= 0) return smp9;
+  const prev = renderer.getRenderTarget();
+  try { const gl = renderer.getContext(); renderer.setRenderTarget(null); smp9 = (gl.getContextAttributes() || {}).antialias === true ? gl.getParameter(gl.SAMPLES) || 0 : 0; } catch (e) { smp9 = 0; } finally { renderer.setRenderTarget(prev); }
+  return smp9;
+}
+const GLA379 = (n, pm) => { const c = pm ? new THREE.Color(0, 0, 0) : new THREE.Color(0x1b2216), L = CARD379.lobe; return `{ // CARD379 a point's own colour, and how much of it is covered
+  float a9 = diffuseColor.a;
+  diffuseColor.rgb = max((diffuseColor.rgb - (1.0 - a9) * diffuse * vec3(${c.r.toFixed(5)}, ${c.g.toFixed(5)}, ${c.b.toFixed(5)})) / max(a9, 0.06), vec3(0.0));
+  float lfA9 = smoothstep(${f9(L.leaf[0])}, ${f9(L.leaf[1])}, diffuseColor.g / max(diffuseColor.r, 0.0001));
+  vec3 fn9 = cross(dFdx(vViewPosition), dFdy(vViewPosition)); // (the plate's own facing: its normals are the light's, straight up)
+  a9 *= smoothstep(${f9(L.edge[0])}, ${f9(L.edge[1])}, abs(dot(fn9, normalize(vViewPosition))) / max(length(fn9), 1e-7));
+  float n9 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  float far9 = smoothstep(${f9(L.far[0])}, ${f9(L.far[1])}, length(vViewPosition)); // (far off: nothing under cut[0], whole from cut[1])
+  a9 = clamp((a9 - ${f9(L.cut[0])} * far9) / (1.0 - ${f9(1 - (L.cut[1] - L.cut[0]))} * far9), 0.0, 1.0);
+#ifdef ALPHA_TO_COVERAGE
+  float cv9 = floor(a9 * ${Math.max(1, n).toFixed(1)} + n9) / ${Math.max(1, n).toFixed(1)}; // (the step between two counts of samples taken by the pattern: the share kept on the whole)
+  if (cv9 <= 0.0) discard;
+  diffuseColor.a = cv9;
+#else
+  if (mix(step(0.5, a9), a9, lfA9) <= n9) discard;
+  diffuseColor.a = 1.0;
+#endif
+}
+`; };
+const GL379 = () => `#if NUM_DIR_LIGHTS > 0
+{ // CARD379 the sun's light by the side the card is seen from
+  float vl9 = dot(geometryViewDir, directionalLights[0].direction);
+  float up9 = max(dot(geometryNormal, directionalLights[0].direction), 0.02);
+  float lf9 = smoothstep(${f9(CARD379.lobe.leaf[0])}, ${f9(CARD379.lobe.leaf[1])}, diffuseColor.g / max(diffuseColor.r, 0.0001));
+  float bk9 = uC379.z * min(${f9(CARD379.lobe.side)} * sqrt(max(1.0 - up9 * up9, 0.0)) / up9, ${f9(CARD379.lobe.most)}) * (vl9 > 0.0 ? 1.0 + ${f9(CARD379.lobe.lit)} * vl9 : max(${f9(CARD379.lobe.least)}, 1.0 + ${f9(CARD379.lobe.dark)} * vl9));
+  float gl9 = uC379.x * min((${f9(CARD379.lobe.rise[0])} + ${f9(CARD379.lobe.rise[1])} * up9) / up9, ${f9(CARD379.lobe.most)}) * (1.0 + uC379.y * pow(clamp(-vl9, 0.0, 1.0), uC379.w));
+  reflectedLight.directDiffuse *= mix(bk9, gl9, lf9);
+}
+#endif
+`;
 const CARDS = new Map();
 function bakeCard(renderer, node, name) {
   if (!renderer || !node) return null;
   if (CARDS.has(name)) return CARDS.get(name);
   const c = node.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.set(1, 1, 1);
   const mats = [];
+  let cal9 = false;
   c.traverse((o) => {
     if (!o.isMesh) return;
     const src = [o.material].flat()[0] || {};
     const m = new THREE.MeshBasicMaterial({ map: src.map || null, color: src.color ? src.color.clone() : new THREE.Color(1, 1, 1), alphaTest: Math.max(0.3, src.alphaTest || 0), side: THREE.DoubleSide, toneMapped: false, vertexColors: !!src.vertexColors, fog: false });
+    const k9 = CARD379.on ? CARD379.gain[src.name] : null; if (k9) {
+      m.color.r *= k9[0]; m.color.g *= k9[1]; m.color.b *= k9[2]; cal9 = true;
+      const leaf9 = /Leaves|Needles/.test(src.name), sp9 = CARD379.lobe.split, most9 = k9[3] > 0 ? k9[3] * (0.2126 * k9[0] + 0.7152 * k9[1] + 0.0722 * k9[2]) : 0;
+      m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', (most9 ? `diffuseColor.rgb *= min(1.0, ${most9.toFixed(5)} / max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0001));\n` : '') + (leaf9 ? `diffuseColor.g = max(diffuseColor.g, diffuseColor.r * ${f9(sp9[1])});` : `diffuseColor.g = min(diffuseColor.g, diffuseColor.r * ${f9(sp9[0])});`) + '\n#include <alphatest_fragment>'); };
+      m.customProgramCacheKey = () => 'card379-' + (leaf9 ? 'leaf' : 'bark') + (most9 ? most9.toFixed(5) : '');
+    }
     o.material = m; mats.push(m);
   });
   c.updateMatrixWorld(true);
@@ -209,8 +267,21 @@ function bakeCard(renderer, node, name) {
   const mat = new THREE.MeshStandardMaterial({ map: rt.texture, alphaTest: 0.42, roughness: 0.92, metalness: 0, color: tint });
   mat.name = 'Area229 Card ' + name;
   const fade340 = B340.on && /Far$/.test(name) && !/Sedge|Sasa/.test(name);
-  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp(diffuseColor.a * 1.5, 0.0, 1.0);\n' + (fade340 ? B340.fadeGL : '') + '#include <alphatest_fragment>'); };
-  mat.customProgramCacheKey = () => 'area229-card' + (fade340 ? '-f340' : '');
+  const s9 = cal9 ? CARD379.sun[name.split('#')[0]] || CARD379.sun.other : null;
+  const n9 = !s9 ? 0 : QUALITY.level === 'high' && !QUALITY.mid338 ? 4 : QUALITY.phone === true ? samples9(renderer) : 0;
+  if (n9 > 1) mat.alphaToCoverage = true;
+  const pm9 = !s9 || (renderer.getContext().getContextAttributes() || {}).premultipliedAlpha !== false;
+  mat.onBeforeCompile = (sh) => {
+    const f0 = sh.fragmentShader;
+    sh.fragmentShader = f0.replace('#include <alphatest_fragment>', 'diffuseColor.a = clamp(diffuseColor.a * 1.5, 0.0, 1.0);\n' + (fade340 ? B340.fadeGL : '') + '#include <alphatest_fragment>');
+    if (!s9) return;
+    const f = f0.replace('#include <common>', '#include <common>\nuniform vec4 uC379;').replace('#include <alphatest_fragment>', GLA379(n9, pm9) + (fade340 ? B340.fadeGL : '')).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GL379())
+      .replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;', 'vec3 totalSpecular = vec3(0.0);');
+    if (!/uniform vec4 uC379/.test(f) || !/uC379\.x \*/.test(f) || !/totalSpecular = vec3\(0\.0\)/.test(f) || !/float a9 = /.test(f) || !/vec3 fn9 = /.test(f) || !/float far9 = /.test(f)) { stat.card379 = false; return; }
+    sh.fragmentShader = f; sh.uniforms.uC379 = { value: new THREE.Vector4(s9[0], s9[1], s9[2], s9[3] || 1) }; stat.card379 = true;
+  };
+  mat.customProgramCacheKey = () => 'area229-card' + (fade340 ? '-f340' : '') + (s9 ? '-c379' + (n9 > 1 ? '-' + n9 : '') : '');
+  if (s9) stat.card379n = n9;
   const card = { geo: g, mat, rt, w: hw * 2, h, name };
   CARDS.set(name, card);
   stat.cards[name] = [W, H, +(hw * 2).toFixed(2), +h.toFixed(2)];
