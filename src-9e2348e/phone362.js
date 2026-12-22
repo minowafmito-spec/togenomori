@@ -1,8 +1,11 @@
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 const said = Q ? Q.get('phone') : null;
 function finger() { try { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; } catch { return false; } }
+import { LITE378 } from './lite378.js';
+const able = !!Q && Q.get('phone362') !== '0' && said !== '0', hand = said === '1' || finger();
 export const PHONE362 = {
-  on: !!Q && Q.get('phone362') !== '0' && said !== '0' && (said === '1' || finger()),
+  on: able && (hand || LITE378.on),
+  lite: able && !hand && LITE378.on,
   models: 'assets/phone/',
   quality: { maxPixelRatio: 1.5, shadowMap: 1024, softShadows: false, coverDensity: 0.3, motes: 50 },
   ratio: { first: 1.25, least: 0.6, slow: 0.09 },

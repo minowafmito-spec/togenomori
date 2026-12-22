@@ -152,6 +152,40 @@ export function thin253(position, index, opt) {
   return { verts: Int32Array.from(verts), position: Float32Array.from(out), scale: Float32Array.from(scale), index: oi ? Uint32Array.from(oi) : null,
     tris: kt, pieces: pieces.length, kept: on.reduce((s, v) => s + v, 0), widen };
 }
+export function cluster377(position, index, cell, least = 0.85) {
+  const nv = position.length / 3, nt = (index ? index.length : nv) / 3;
+  if (!(cell > 0) || !(nt >= 4) || nt !== Math.floor(nt)) return null;
+  for (let i = 0; i < position.length; i++) if (!fin(position[i])) return null;
+  const cellOf = new Int32Array(nv), ids = new Map(), rep = [], far = [];
+  for (let i = 0; i < nv; i++) {
+    const x = position[i * 3], y = position[i * 3 + 1], z = position[i * 3 + 2], ix = Math.floor(x / cell), iz = Math.floor(z / cell);
+    const d = x * (ix + 0.5) + z * (iz + 0.5), k = ix + ',' + Math.floor(y / cell) + ',' + iz;
+    let id = ids.get(k);
+    if (id === undefined) { id = rep.length; ids.set(k, id); rep.push(i); far.push(d); } else if (d > far[id]) { rep[id] = i; far[id] = d; }
+    cellOf[i] = id;
+  }
+  const vi = (t, k) => (index ? index[t * 3 + k] : t * 3 + k), seen = new Set(), tri = [], outOf = new Map(), verts = [];
+  const put = (c) => { let o = outOf.get(c); if (o === undefined) { o = verts.length; outOf.set(c, o); verts.push(rep[c]); } return o; };
+  for (let t = 0; t < nt; t++) {
+    const a = cellOf[vi(t, 0)], b = cellOf[vi(t, 1)], c = cellOf[vi(t, 2)];
+    if (a === b || b === c || a === c) continue;
+    const lo = Math.min(a, b, c), hi = Math.max(a, b, c), key = lo + ',' + (a + b + c - lo - hi) + ',' + hi;
+    if (seen.has(key)) continue;
+    seen.add(key); tri.push(put(a), put(b), put(c));
+  }
+  const tris = tri.length / 3;
+  if (!tris || tris > nt * least) return null;
+  return { verts: Int32Array.from(verts), index: Uint32Array.from(tri), tris, of: nt };
+}
+export function foot377(position) {
+  const n = position.length / 3;
+  let y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < n; i++) { const y = position[i * 3 + 1]; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const yb = y0 + (y1 - y0) * 0.1;
+  let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
+  for (let i = 0; i < n; i++) if (position[i * 3 + 1] <= yb) { const x = position[i * 3], z = position[i * 3 + 2]; if (x < ax) ax = x; if (x > bx) bx = x; if (z < az) az = z; if (z > bz) bz = z; }
+  return bx >= ax && fin(bx - ax + bz - az) ? Math.max(bx - ax, bz - az) : 0;
+}
 export function depthRow253(kinds) {
   const left = [[], [], []], used = [-1, -1, -1], row = [];
   if (!Array.isArray(kinds)) return row;

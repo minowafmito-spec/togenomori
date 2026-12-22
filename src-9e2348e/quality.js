@@ -2,7 +2,7 @@ function detect() {
   const q = new URLSearchParams(location.search).get('q');
   if (q === 'low' || q === 'high') return q;
   if (PHONE362.on) return 'low';
-  if (SET338.on && (SETTINGS.q === 'low' || SETTINGS.q === 'mid' || SETTINGS.q === 'high')) return SETTINGS.q === 'low' ? 'low' : 'high';
+  if (SET338.on && (SETTINGS.q === 'low' || SETTINGS.q === 'mid' || SETTINGS.q === 'high' || SETTINGS.q === 'lite')) return SETTINGS.q === 'low' || SETTINGS.q === 'lite' ? 'low' : 'high';
   const coarse = matchMedia('(pointer: coarse)').matches;
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 8;
@@ -11,14 +11,15 @@ function detect() {
 import { SETTINGS, fixedPixelRatio, shadowSize } from './settings.js';
 import { SET338 } from './set338.js';
 import { PHONE362 } from './phone362.js';
+import { LITE378 } from './lite378.js';
 const level = detect();
 export const QUALITY = level === 'low'
   ? { level, maxPixelRatio: 1.25, shadowMap: 1024, softShadows: false, coverDensity: 0.5, motes: 140 }
   : { level, maxPixelRatio: 2, shadowMap: 2048, softShadows: true, coverDensity: 1, motes: 260 };
 if (SET338.on && SETTINGS.q === 'mid' && !/[?&]q=(low|high)\b/.test(location.search)) Object.assign(QUALITY, { mid338: true, maxPixelRatio: 1.5, shadowMap: 1024, softShadows: false, coverDensity: 0.75, motes: 200 });
-if (PHONE362.on && level === 'low') Object.assign(QUALITY, PHONE362.quality, { phone: true });
+if (PHONE362.on && level === 'low') Object.assign(QUALITY, PHONE362.quality, { phone: true, lite: PHONE362.lite });
 QUALITY.shadowMap = shadowSize(QUALITY.shadowMap);
-export const QUALITY_AUTO338 = (() => { const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8; return coarse || cores <= 4 || mem <= 4 ? 'low' : 'high'; })();
+export const QUALITY_AUTO338 = (() => { if (LITE378.weak) return 'lite';   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8; return coarse || cores <= 4 || mem <= 4 ? 'low' : 'high'; })();
 export function makeResolutionGovernor(renderer) {
   const fixed = () => fixedPixelRatio(SETTINGS.res);
   const baseRatio = () => { const f = fixed(); return f ? Math.min(4, Math.max(0.25, f)) : Math.min(devicePixelRatio || 1, QUALITY.maxPixelRatio); };

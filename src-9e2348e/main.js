@@ -30,6 +30,7 @@ import { makeSky353 } from './sky353.js';
 import { air360 } from './cliff360.js';
 import { AIR359, lensFrame359 } from './air359.js';
 import { PHONE362 } from './phone362.js';
+import { LITE378, TEXT378, makeSlow378 } from './lite378.js';
 import { build362, frame362, install362, walk362, load362, pump362, wake362, ready362 } from './phone362-view.js';
 import { makeCull359, buildWood359 } from './cull359.js';
 import { makeRange355 } from './range355.js';
@@ -220,6 +221,7 @@ range355.warm();
 bakePan358(renderer, QUALITY.level === 'low');
 if (RIPPLE358.on) ripples358(QUALITY.level === 'low');
 const resGov = makeResolutionGovernor(renderer);
+const slow378 = LITE378.flag && !PHONE362.on && !/[?&]q=/.test(location.search) && (Number(SETTINGS.slow378) || 0) < LITE378.slow.told ? makeSlow378(LITE378.slow) : null;
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = QUALITY.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -3945,6 +3947,7 @@ function frame(now) {
     return;
   }
   resGov.sample(rawDt, !uiOpen);
+  if (slow378 && slow378.sample(rawDt, !uiOpen && !document.hidden)) { saveSettings({ slow378: (Number(SETTINGS.slow378) || 0) + 1 }); const t378 = TEXT378.slow(QUALITY.level); toast238(t378[0], t378[1], 9000); log('lite378 slow: told'); }
   if (uiOpen && !G.forging) { post.render(scene, camera); return; }
   tick(realDt);
 }
@@ -7222,11 +7225,13 @@ async function prewarmCraft134() {
     } else $('start').style.display = 'none';
     if (woke218) banner(woke218.name, '休み処で目を覚ました', 2.2);
     else banner('拠点', '赤い布の門の先が狩り場だ', 2.2);
+    if (PHONE362.lite && LITE378.why === 'gpu' && !SETTINGS.lite378) { saveSettings({ lite378: 1 }); setTimeout(() => toast238(TEXT378.auto[0], TEXT378.auto[1], 8000), 3200); log('lite378 auto: told (' + LITE378.gpu + ')'); }
   };
   $('start').addEventListener('pointerdown', () => unlockAudio());
   startTitle();
   window.__hunt = {
     get outer297() { return outer297; }, OUT297,
+    LITE378, get slow378() { return slow378; },
     get sea329() { return sea329; }, get south361() { return south361; }, SOUTH361, SEA329, TIDE329, tideSet329,
     get crab331() { return crab331; }, CRAB331,
     get prints344() { return prints344; },   get bay336() { return bay336; }, SEAFIN336,

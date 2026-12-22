@@ -258,6 +258,9 @@ export function outerOpen297(x, z, pad = 0) {
 }
 export const THORN375 = { on: !off297('thorn375'), dry: [745, 790], tone: [0.78, 1.1], reach: [28, 640], phone: [16, 150] };
 export const thornDry375 = (x) => (THORN375.on ? 1 - sstep(THORN375.dry[0], THORN375.dry[1], x) : 0);
+const q377 = Q297 ? Q297.get('far377') : null, n377 = q377 === null || q377 === '' ? NaN : Number(q377);
+export const FAR377 = { on: n377 !== 0, from: n377 >= 20 ? [n377, n377] : [110, 170], keep: 0.18, cell: 0.3 };
+export const farFrom377 = (low, phone = 0) => (phone > 0 ? phone : FAR377.on ? FAR377.from[low ? 0 : 1] : Infinity);
 export function outerThorn297() {
   const L = outerLand297(), out = [];
   if (!L) return out;

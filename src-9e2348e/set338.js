@@ -19,7 +19,7 @@ export const OPT338 = {
   shoulder: [['center', '中央'], ['right', '右肩越し'], ['left', '左肩越し']],
   lockMode: [['toggle', '押して切り替え'], ['hold', '押している間だけ']],
   shake: [['full', '標準'], ['soft', '弱い'], ['off', 'なし']],
-  q: [['auto', '自動'], ['high', '高'], ['mid', '中'], ['low', '低']],
+  q: [['auto', '自動'], ['high', '高'], ['mid', '中'], ['low', '低'], ['lite', '最軽量']],
   text: [['m', '標準'], ['l', '大きい'], ['xl', '特大']],
   runMode: [['hold', '押している間'], ['toggle', '押して切り替え']],
   crouchMode: [['toggle', '押して切り替え'], ['hold', '押している間']],

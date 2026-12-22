@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PERF253, thin253, level253, inView253, shadowInView253, hash253, looked253, ownMatrix253, batchKey253, depthRow253 } from './perf253.js';
+import { PERF253, thin253, cluster377, foot377, level253, inView253, shadowInView253, hash253, looked253, ownMatrix253, batchKey253, depthRow253 } from './perf253.js';
 import { PHONE362, LIVE362, reach362 } from './phone362.js';
 const fin = Number.isFinite;
 const MIRROR_MASK = 1 << 7;
@@ -160,6 +160,42 @@ export function crownLevels253(geo) {
   const L = g ? [geo, g] : null;
   crownOf.set(geo, L);
   return L;
+}
+const thinOf = new Map();
+export function crownThin253(geo, keep) {
+  if (!geo || !(keep > 0 && keep < 1) || (geo.userData && geo.userData.p253)) return null;
+  const k = geo.uuid + '|' + keep;
+  if (!thinOf.has(k)) thinOf.set(k, thinGeo253(geo, { keep, maxWiden: 1 / keep, mode: 'xyz', pick: 'even', each: !geo.index && !!geo.attributes.aL124, metres: LEAF_M }));
+  return thinOf.get(k);
+}
+export function barkThin253(geo, cell) {
+  if (!geo || !geo.attributes || !geo.attributes.position || !(cell > 0) || (geo.userData && geo.userData.p253)) return null;
+  const k = geo.uuid + '|c' + cell;
+  if (thinOf.has(k)) return thinOf.get(k);
+  let out = null;
+  const p = geo.attributes.position, names = Object.keys(geo.attributes);
+  const plain = !p.normalized && !(geo.morphAttributes && Object.keys(geo.morphAttributes).length);
+  const pos = plain ? new Float32Array(p.count * 3) : null;
+  if (pos) for (let i = 0; i < p.count; i++) { pos[i * 3] = p.getX(i); pos[i * 3 + 1] = p.getY(i); pos[i * 3 + 2] = p.getZ(i); }
+  const r = pos ? cluster377(pos, geo.index ? geo.index.array : null, Math.min(cell, Math.max(0.04, 0.6 * foot377(pos)))) : null;
+  if (r) {
+    const nv = r.verts.length;
+    out = new THREE.BufferGeometry();
+    for (const n of names) {
+      const a = geo.attributes[n], m = a.itemSize, I = !!a.isInterleavedBufferAttribute, src = I ? a.data.array : a.array, st = I ? a.data.stride : m, off = I ? a.offset : 0, arr = new src.constructor(nv * m);
+      for (let i = 0; i < nv; i++) for (let c = 0; c < m; c++) arr[i * m + c] = src[r.verts[i] * st + off + c];
+      out.setAttribute(n, new THREE.BufferAttribute(arr, m, a.normalized));
+    }
+    out.setIndex(new THREE.BufferAttribute(nv > 65535 ? r.index : Uint16Array.from(r.index), 1));
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    if (!geo.boundingSphere) geo.computeBoundingSphere();
+    out.boundingBox = geo.boundingBox.clone(); out.boundingSphere = geo.boundingSphere.clone();
+    out.name = (geo.name || '') + ' c377';
+    out.userData = { ...geo.userData, p253: { tris: r.tris, of: r.of } };
+    delete out.userData.p253shadow;
+  }
+  thinOf.set(k, out);
+  return out;
 }
 const lods = [];
 const D1 = [0];

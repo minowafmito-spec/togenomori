@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OUT297, outerLand297, outerStore297, outerBuild297, outerH297, outerWater297, outerThorn297, outerK297, readout297, bodyTop297, aimSlot297, RIDGES302, THORN375, thornDry375 } from './land297-run.js';
+import { OUT297, outerLand297, outerStore297, outerBuild297, outerH297, outerWater297, outerThorn297, outerK297, readout297, bodyTop297, aimSlot297, RIDGES302, THORN375, thornDry375, FAR377, farFrom377 } from './land297-run.js';
 import { WX_UNIFORMS } from './weather.js';
 import { RAIN322 } from './desert285-glsl.js';
 import { rootSink320 } from './root320.js';
@@ -26,6 +26,7 @@ import { FACE356, makeFaces356 } from './face356.js';
 import { PHONE362 } from './phone362.js';
 import { RIDGE373 } from './ridge373.js';
 import { card340 } from './area229.js';
+import { crownThin253, barkThin253 } from './perf253-view.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const fin = Number.isFinite;
@@ -426,11 +427,11 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
   };
   const dry = new Map(), dryOf = (mt) => { if (!dry.has(mt.uuid)) dry.set(mt.uuid, dryLog344(mt)); return dry.get(mt.uuid); };
   const keyOf = (kind) => KIT297[kind][0] + '/' + KIT297[kind][1] + (SAND344.on && kind === 'Driftwood' ? '#dry' : '');
-  function instOf(src, cap, cls, name, shadow, sea = false) {
+  function instOf(src, cap, cls, name, shadow, sea = false, geoOf = null) {
     return partsOf(src).map((p) => {
       const st7 = LK && (cls === 'rock' || cls === 'stack') && p.mesh.material.map && p.mesh.material.map.image;
       const own7 = st7 ? p.mesh.geometry.clone() : null; if (own7 && cls === 'stack') stat.chips347 = (stat.chips347 || 0) + chips347(THREE, own7);
-      const im = new THREE.InstancedMesh(own7 || p.mesh.geometry, st7 ? stoneOf(p.mesh.material, cls === 'stack') : sea ? dryOf(p.mesh.material) : leafOf(p.mesh.material), cap);
+      const im = new THREE.InstancedMesh(own7 || (geoOf && geoOf(p.mesh)) || p.mesh.geometry, st7 ? stoneOf(p.mesh.material, cls === 'stack') : sea ? dryOf(p.mesh.material) : leafOf(p.mesh.material), cap);
       if (st7) { im.geometry.setAttribute('aG297', new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4)); im.userData.g297 = im.geometry.attributes.aG297; }
       im.name = name; im.count = 0; im.frustumCulled = false; im.castShadow = !!shadow; im.receiveShadow = true;
       if (p.mesh.customDepthMaterial) im.customDepthMaterial = p.mesh.customDepthMaterial;
@@ -440,6 +441,7 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
       return im;
     });
   }
+  const thin7 = (mesh) => { const n = mesh.material.name || ''; return /Leaves|Needles/.test(n) ? crownThin253(mesh.geometry, FAR377.keep) : /Bark|Wood/.test(n) ? barkThin253(mesh.geometry, FAR377.cell) : null; };
   function cards9(src, node, cap) {
     const c = card340(renderer, src, node + 'Far');
     if (!c) return null;
@@ -458,8 +460,9 @@ export function createOuter297({ scene, assets, colliders, low, renderer, lens =
     if (models.has(key) || !assets[file]) continue;
     const nearSrc = assets[file].getObjectByName(node), farSrc = assets[file].getObjectByName(node + 'Far') || nearSrc;
     if (!nearSrc) { console.warn('[outer297] kit piece missing: ' + key); continue; }
-    models.set(key, { cls, near: instOf(nearSrc, NEAR_CAP[cls], cls, 'outer297-near', cls === 'tree' || sea, sea), far: instOf(farSrc, P9 && cls === 'tree' ? 160 : CAP[cls], cls, 'outer297-far', !!P9 && cls === 'tree', sea), list: [], card: P9 && cls === 'tree' ? cards9(farSrc, node, CAP[cls]) : null });
+    models.set(key, { cls, near: instOf(nearSrc, NEAR_CAP[cls], cls, 'outer297-near', cls === 'tree' || sea, sea), far: instOf(farSrc, P9 && cls === 'tree' ? 160 : CAP[cls], cls, 'outer297-far', !!P9 && cls === 'tree', sea), list: [], card: cls !== 'tree' ? null : P9 ? cards9(farSrc, node, CAP[cls]) : FAR377.on ? instOf(farSrc, CAP[cls], cls, 'outer297-thin', false, sea, thin7) : null });
   }
+  const cardD7 = farFrom377(low, P9 ? P9.card : 0);
   const thick = new Map();
   if (MEADOW313.on && LK && assets.props) for (const node of ['Fern', 'Undergrowth']) {
     const a = assets.props.getObjectByName(node), b = assets.props.getObjectByName(node + 'Far') || a; if (!a) continue;
@@ -859,7 +862,7 @@ ${at}`);
     bin.x = fx; bin.z = fz; bin.t = 0;
     for (const mdl of models.values()) {
       const R = mdl.cls === 'thick' ? (P9 ? P9.thick : MEADOW313.reach) : T.reach[mdl.cls], sight = G7.sight ? G7.sight(fx, fz) : 1e9, rn2 = R[0] * R[0], rf2 = Math.min(R[1], sight) ** 2, M = mdl.M;
-      let nn = 0, nf = 0, nc = 0; const card = mdl.card, capC = card ? card[0].instanceMatrix.count : 0, rc2 = card ? P9.card * P9.card : 1e18;
+      let nn = 0, nf = 0, nc = 0; const card = mdl.card, capC = card ? card[0].instanceMatrix.count : 0, rc2 = card ? cardD7 * cardD7 : 1e18;
       const capN = mdl.near[0] ? mdl.near[0].instanceMatrix.count : 0, capF = mdl.far[0] ? mdl.far[0].instanceMatrix.count : 0;
       for (let i = 0; i < mdl.n; i++) {
         const dx = M[i * 16 + 12] - fx, dz = M[i * 16 + 14] - fz, d2 = dx * dx + dz * dz;
@@ -897,6 +900,7 @@ ${at}`);
       if (thornFar) for (const im of thornFar) { im.count = nf; im.instanceMatrix.needsUpdate = true; if (tint9 && im.instanceColor) im.instanceColor.needsUpdate = true; }
       stat.thornNear = n; stat.thornFar = nf;
     }
+    { let a = 0, b = 0, c = 0; for (const mdl of models.values()) if (mdl.cls === 'tree') { a += mdl.near[0] ? mdl.near[0].count : 0; b += mdl.far[0] ? mdl.far[0].count : 0; c += mdl.card ? mdl.card[0].count : 0; } stat.trees7 = [a, b, c]; }
     stat.rebins++; stat.rebinMs = performance.now() - tR; if (stat.rebinMs > stat.rebinWorst) stat.rebinWorst = stat.rebinMs;
   }
   function retarget(fx, fz) {

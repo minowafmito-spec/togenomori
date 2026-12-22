@@ -196,9 +196,9 @@ export function createSet338(d) {
     if (h2) h2.after(tabs); else panel.prepend(tabs);
     tabs.after(body);
     tabs.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-t]'); if (b) showTab(b.dataset.t); });
-    const autoQ = QUALITY_AUTO338 === 'low' ? '低' : '高';
+    const autoQ = QUALITY_AUTO338 === 'lite' ? '最軽量' : QUALITY_AUTO338 === 'low' ? '低' : '高';
     pane.screen.append(
-      rowSel('q', '画質', OPT338.q.map(([v, t]) => [v, v === 'auto' ? `自動（この端末: ${autoQ}）` : t]), '高・中・低で描画の重さをまとめて選ぶ（再読み込みで切り替わる）'), qNote,
+      rowSel('q', '画質', OPT338.q.map(([v, t]) => [v, v === 'auto' ? `自動（この端末: ${autoQ}）` : t]), '高・中・低・最軽量で描画の重さをまとめて選ぶ（再読み込みで切り替わる）。最軽量はスマホと同じ描き方: 遠くの草木を大きく省き、内蔵グラフィックの PC でも動く'), qNote, 
       moved('setRes'), moved('setShadow'), moved('setTex'),
       rowRange('bright', '明るさ', '%'),
       rowBool('fps', 'フレームレート表示', '画面の上に fps を出す'),
@@ -261,7 +261,7 @@ export function createSet338(d) {
     panel.addEventListener('pointerdown', (e) => { if (S.wait && !(e.target.closest && e.target.closest('button[data-act="' + S.wait + '"]'))) stopWait(); });
   }
   const urlQ = new URLSearchParams(location.search).get('q');
-  if (ctl.q && (urlQ === 'low' || urlQ === 'high')) { ctl.q.disabled = true; qNote.textContent = `URL の ?q=${urlQ} で指定中`; }
+  if (ctl.q && (urlQ === 'low' || urlQ === 'high' || urlQ === 'lite')) {   ctl.q.disabled = true; qNote.textContent = `URL の ?q=${urlQ} で指定中`; }
   function showTab(t) {
     if (!pane[t]) t = 'screen';
     S.tab = t;
@@ -285,7 +285,7 @@ export function createSet338(d) {
   function fill() {
     for (const key of Object.keys(ctl)) fillOne(key);
     fillBinds(); fillPre345();
-    if (!ctl.q || !ctl.q.disabled) qNote.textContent = SETTINGS.q !== S.qAtLoad ? '画質は再読み込みで切り替わる' : `いまの画質: ${QUALITY.mid338 ? '中' : QUALITY.level === 'low' ? '低' : '高'}`;
+    if (!ctl.q || !ctl.q.disabled) qNote.textContent = SETTINGS.q !== S.qAtLoad ? '画質は再読み込みで切り替わる' : `いまの画質: ${QUALITY.lite ? '最軽量' : QUALITY.mid338 ? '中' : QUALITY.level === 'low' ? '低' : '高'}`; 
   }
   function fillBinds() {
     const b = fullBinds338(SETTINGS.keys);
@@ -534,7 +534,7 @@ export function createSet338(d) {
       ease: { ...EASE345 }, preset: presetOf345(SETTINGS),
       dmg: R.dmg, lockRange: R.lockK, lock: { ...d.lock, kinds: undefined }, lockAim: R.lockAim, bright: R.bright, fps: R.fps ? S.fpsV : null,
       mix: { ...MIX.k338 }, hud: ['no338hint', 'no338obj', 'no338trk', 'no338tide', 't338l', 't338xl', 'fps338'].filter((c) => doc.body.classList.contains(c)),
-      q: { set: SETTINGS.q, atLoad: S.qAtLoad, level: QUALITY.level, mid: !!QUALITY.mid338, auto: QUALITY_AUTO338, reload: api.needReload() },
+      q: { set: SETTINGS.q, atLoad: S.qAtLoad, level: QUALITY.level, mid: !!QUALITY.mid338, lite: !!QUALITY.lite, auto: QUALITY_AUTO338, reload: api.needReload() },
     }),
     sim(kind) {
       if (kind === 'lock') { S.sim = true; S.locked = true; S.pending = false; }
