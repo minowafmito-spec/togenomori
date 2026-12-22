@@ -9,6 +9,7 @@ import { DESERT285 } from './desert285-data.js';
 import { sandPatch285 } from './desert285-glsl.js';
 import { RIPPLE358, U358, ripples358, grain358GLSL } from './ripple358.js';
 import { UP358, pan358GLSL } from './pan358.js';
+import { JOIN385 } from './valley-data.js';
 import { CUT350 } from './cut350.js';
 import { DESERT287 } from './desert287-data.js';
 import { sandGrain287, sandFace287, sandShade287, sandNight365 } from './desert287-glsl.js';
@@ -72,7 +73,14 @@ vec3 nW281 = vec3(0.0, 1.0, 0.0);`)
     float pt = n281(p * 0.3 + 4.0) * 0.55 + n281(p * 1.1) * 0.3 + n281(p * 4.0) * 0.15;
     if (pt > cov * 1.15 - 0.08) discard;
   }
-  // SEA329 the same on the forest's other side: the shore's turf and blown sand over its last metres
+${JOIN385.on ? `  // JOIN385 past the forest ground's north end (z 108) the drifts' edge runs on back to the tops' west end, over far340.js's ground
+  // (nor its first cell along the tops, which comes down to the sand from their own height: far340.js's lip lies there)
+  if (p.x > 53.0 && p.x < 55.3 && p.y >= 108.0 && p.y < 154.0) discard;
+  if (p.x > 53.0 && p.x < ${WIDE281.seam.toFixed(1)} && p.y >= 108.0 && p.y < 122.0) {
+    float cv5 = smoothstep(${(WIDE281.seam - 11.5).toFixed(1)}, ${(WIDE281.seam - 0.5).toFixed(1)}, p.x + (p.y - 108.0) * ${JOIN385.drift.toFixed(2)});
+    if (n281(p * 0.3 + 4.0) * 0.55 + n281(p * 1.1) * 0.3 + n281(p * 4.0) * 0.15 > cv5 * 1.15 - 0.08) discard;
+  }
+` : ''}  // SEA329 the same on the forest's other side: the shore's turf and blown sand over its last metres
   if (p.x < 0.0 && p.x > -70.0) {
     float cov = 1.0 - smoothstep(-69.5, -55.5, p.x);
     float pt = n281(p * 0.3 + 4.0) * 0.55 + n281(p * 1.1) * 0.3 + n281(p * 4.0) * 0.15;

@@ -60,6 +60,7 @@ import { CLIFF360, sink360, face360, belt360, beltDrop360, flank360 } from './cl
 import { SEA329, TIDE329, seaHost329, inSea329, seaH329, seaDepth329, surface329, passCut329, passK329, spurD329, seaThorn329, thornLines329 } from './sea329.js';
 import { SPRING302, springDepth302 } from './spring302.js';
 import { valleyDepth } from './valley-data.js';
+import { JOIN385, joinHost385 } from './valley-data.js';
 import { SOUTH361, inSouth361, southH361, southHost361, campWayD361, passK361 } from './south361.js';
 import { corner361, CORNER361_Z } from './coast361.js';
 import { NORTH349, northHost349 } from './north349.js';
@@ -1606,6 +1607,7 @@ function old361(x, z) {
   return z > BROOK65.fineZ[0] && z < BROOK65.fineZ[1] ? brookCarve65(x, z, h) : h;
 }
 function forestH218(x, z) { return groundBase(x, z) + wallowBowl(x, z) + arenaBank(x, z) + pathBed(x, z) + rimRise218(x, z) - passCut329(x, z); }
+if (JOIN385.on) joinHost385((x, z) => rimRise218(x, z));
 if (SOUTH361.on) southHost361({ forest: old361, sea: (x, z) => seaH329(Math.min(x, -70.001), Math.max(z, -207.999)) });
 if (SEA329.on) seaHost329({ forest: forestH218, valley: (x, z) => valleyGround(x, z, 0) });
 if (NORTH349.on) northHost349({ low: (x, z) => heightAt(Math.max(x, 59.8), z), shore: (z) => seaH329(-72, z) });

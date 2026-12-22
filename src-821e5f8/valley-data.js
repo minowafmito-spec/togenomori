@@ -48,6 +48,9 @@ const LEDGE_W = 1.6, LEDGE_CLIFF = 1.3;
 export const valleyWaterLevel = (z) => VALLEY.water.w0 - VALLEY.water.slope * clamp(z - VALLEY.water.from, 0, VALLEY.water.len);
 export const valleyOpen = (z) => sstep(112, 136, z);
 export const valleyLedgeX = ledgeX, valleyLedgeH = ledgeE;
+export const JOIN385 = { on: !(typeof location !== 'undefined' && /[?&]join385=0\b/.test(location.search)), x: 40, z: [119, 124], drift: 1.5 };
+let RISE385 = null;
+export function joinHost385(rise) { RISE385 = JOIN385.on && typeof rise === 'function' ? rise : null; GRID = null; WALLD = null; REACH = null; headHost348(valleyHeight, valleyWall238); }
 const forestBase = (x, z) => Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09) * 0.8 + Math.sin(x * 0.23 + z * 0.17) * 0.35 + Math.cos(z * 0.05 - x * 0.07) * 0.45 + 0.6;
 const hash2 = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 const vnoise = (x, z) => {
@@ -126,6 +129,10 @@ function terrain(x, z) {
   const hv = floor + elev + Math.max(0, top - elev) * wall;
   const seam = sstep(109, 120, z);
   TQ.h = forestBase(x, z) * (1 - seam) + hv * seam;
+  if (RISE385 !== null && x > JOIN385.x && z < JOIN385.z[1]) {
+    const r5 = RISE385(x, z) * (1 - wall) * (1 - sstep(JOIN385.z[0], JOIN385.z[1], z));
+    if (r5 > 0) TQ.h += r5;
+  }
   TQ.shore = shore;
   TQ.rock = Math.max(sstep(0, 0.12, wall), sstep(0.3, 1.2, elev));
   TQ.gravel = Math.max(sstep(136, 152, z), 1 - sstep(2, 7, shore)) * seam;
@@ -190,7 +197,11 @@ export function valleyGrassK(x, z) {
   if (z > AREA227.seam && AREA227.on && A228.on && area227Built()) return grassK228(x, z, area227Surface(x, z, GQ228), GQ228.stain);
   const trail = 1 - sstep(0.8, 1.9, polyDist(ROUTE.vale, x, z) - valleyPathWob(x, z));
   if (!(z > VALLEY.z0)) return 1 - trail;
-  const k = (1 - sample(grid().gravel, x, z, 1 / 255)) * (1 - sample(grid().rock, x, z, 1 / 255)) * (1 - trail);
+  let k = (1 - sample(grid().gravel, x, z, 1 / 255)) * (1 - sample(grid().rock, x, z, 1 / 255)) * (1 - trail);
+  if (RISE385 !== null && x > JOIN385.x && z < JOIN385.z[0]) {
+    const G = grid(), gx = sample(G.h, x + 0.7, z) - sample(G.h, x - 0.7, z), gz = sample(G.h, x, z + 0.7) - sample(G.h, x, z - 0.7);
+    k *= 1 - sstep(0.4, 0.65, Math.hypot(gx, gz) / 1.4);
+  }
   if (!GROUND195D.on || !(z > 156)) return k;
   const tk = GROUND200D.on ? clamp(valleyTerraceK(x, z) * (GROUND200D.stand[0] + GROUND200D.stand[1] * sstep(0.35, 0.7, vnoise(x * 0.42 + 5, z * 0.42 + 1.3))), 0, 1) : valleyTerraceK(x, z);
   const v = Math.max(k, tk, valleyBarTuftK(x, z), GROUND200D.on ? valleyLeeK(x, z) : 0);

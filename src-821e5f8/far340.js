@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { card340, cardMesh340 } from './area229.js';
 import { RIDGE373 } from './ridge373.js';
 import { DESERT291 } from './desert291.js';
-import { RIM287 } from './wide281.js';
+import { RIM287, WIDE281 } from './wide281.js';
+import { JOIN385 } from './valley-data.js';
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const FAR340 = {
   on: !/[?&](bug340|far340)=0\b/.test(Q),
@@ -19,6 +20,7 @@ export const FAR340 = {
     ['Bush', '', 48.9, 0.35, 1.9, [0.95, 1.45], 0.05], ['Bush', '', 51.0, 0.4, 2.3, [1.0, 1.5], 0.05], ['Fern', 'FernFar', 48.5, 0.2, 1.5, [0.85, 1.2], 0.02]],
     near: [18, 28], cut: [52, 72], cell: 24 },
   apronX: [292, 322],
+  south: { cols: [51.4, 52.4, 53.3, 54.2, 55.4, 56.6, 58, 59.6, 61.4, 63.6, 66.4, 70.4], z0: 108, st: 1, lip: [54, 58.2], under: [55.2, 57.6], bank: [116.5, 119.5], sand: 55.4, join: [150, 154] },
   n: { verts: 0, cards: 0, trees: 0, band: 0, ms: 0 },
 };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -59,6 +61,18 @@ export function far340H(x, z, heightAt) {
   }
   if (z < F.desert) h -= 0.35 * (1 - sstep(F.desert - 1, F.desert, z));
   return h;
+}
+export const drift385 = (x, z) => sstep(WIDE281.seam - 11.5, WIDE281.seam - 0.5, x + (z - 108) * JOIN385.drift);
+export function south385(x, z, heightAt) {
+  const F = FAR340, S = F.south, top = fin(heightAt(Math.min(x, 51.9), z)), t = sstep(S.bank[0], S.bank[1], z);
+  let h = 0;
+  if (t > 0) h = t * (top + (fin(heightAt(Math.max(x, F.lip[1] + 1.6), z), top) - top) * sstep(S.lip[0], S.lip[1], x) - 0.35 * sstep(S.under[0], S.under[1], x) - (x < F.top ? F.tuck : 0));
+  if (t < 1) {
+    const u = 1 - clamp((x - 51.9) / (S.sand - 51.9), 0, 1);
+    h += (1 - t) * (top + (fin(heightAt(Math.max(x, S.sand), z), top) - top) * (1 - u * u) - (x < F.top ? 0.15 : 0.04 + 0.3 * sstep(0.85, 1, drift385(x, z))));
+  }
+  const k = sstep(S.join[0], S.join[1], z);
+  return k > 0 ? h + (far340H(x, z, heightAt) - h) * k : h;
 }
 function meshesOf(node) {
   if (!node) return [];
@@ -103,41 +117,46 @@ export function buildFar340(d) {
   const root = new THREE.Group(); root.name = 'Far340 West Land';
   const vg = scene.getObjectByName('Valley ground'), gmat = vg && vg.material && !Array.isArray(vg.material) ? vg.material : null;
   const C = RIDGE373.on && DESERT291.on && RIM287.apron ? F.cols.concat(RIDGE373.tuck) : F.cols;
-  const nc = C.length, nr = Math.floor((F.z1 - F.z0) / F.st) + 1, nv = nc * nr;
-  const H = new Float32Array(nv);
-  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) H[r * nc + c] = far340H(C[c], F.z0 + r * F.st, heightAt);
-  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), aV = new Float32Array(nv * 4), aF = new Float32Array(nv), aT = new Float32Array(nv * 2), aZ = new Float32Array(nv * 4), aL = new Float32Array(nv), col = new Float32Array(nv * 3);
-  const slope = new Float32Array(nv);
-  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
-    const k = r * nc + c, x = C[c], z = F.z0 + r * F.st, h = H[k];
-    const cl = Math.max(0, c - 1), cr = Math.min(nc - 1, c + 1), rd = Math.max(0, r - 1), ru = Math.min(nr - 1, r + 1);
-    const gx = (H[r * nc + cr] - H[r * nc + cl]) / Math.max(1e-3, C[cr] - C[cl]), gz = (H[ru * nc + c] - H[rd * nc + c]) / Math.max(1e-3, (ru - rd) * F.st);
-    const l = Math.hypot(gx, 1, gz);
-    pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
-    nrm[k * 3] = -gx / l; nrm[k * 3 + 1] = 1 / l; nrm[k * 3 + 2] = -gz / l;
-    const stp = 1 - 1 / l; slope[k] = Math.hypot(gx, gz);
-    const rock = clamp(sstep(0.3, 0.62, stp) + 0.3 * sstep(0.64, 0.82, vnoise340(x * 0.07 + 2.1, z * 0.07 + 5.3)), 0, 1);
-    const grav = 0.35 * sstep(0.6, 0.85, vnoise340(x * 0.05 + 7.2, z * 0.05 + 3.9)) * (1 - rock);
-    aV[k * 4] = rock; aV[k * 4 + 1] = grav; aV[k * 4 + 2] = 40; aV[k * 4 + 3] = 0;
-    aT[k * 2] = sstep(0.38, 0.66, vnoise340(x * 0.045 + 1.3, z * 0.045 + 9.1)) * (1 - rock); aT[k * 2 + 1] = 0;
-    if (z <= F.north && x > 51 && x < 56.5) { const top = fin(heightAt(51.9, z)), lowH = fin(heightAt(F.lip[1] + 1.6, z), top); aL[k] = sstep(51.2, 52.6, x) * (1 - sstep(54.2, 56.4, x)) * sstep(1.5, 4.5, top - lowH); }
-    const g = 0.55 + 0.45 * vnoise340(x * 0.06, z * 0.06);
-    col[k * 3] = (0.2 + 0.18 * rock) * g; col[k * 3 + 1] = (0.22 + 0.1 * rock) * g; col[k * 3 + 2] = (0.12 + 0.18 * rock) * g;
-  }
-  const idx = new Uint32Array((nr - 1) * (nc - 1) * 6);
-  let q = 0;
-  for (let r = 0; r < nr - 1; r++) for (let c = 0; c < nc - 1; c++) { const a = r * nc + c, b = a + 1, e = a + nc, f = e + 1; idx[q++] = a; idx[q++] = e; idx[q++] = b; idx[q++] = b; idx[q++] = e; idx[q++] = f; }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-  geo.setAttribute('aV', new THREE.BufferAttribute(aV, 4)); geo.setAttribute('aF', new THREE.BufferAttribute(aF, 1)); geo.setAttribute('aT', new THREE.BufferAttribute(aT, 2));
-  geo.setAttribute('aZ', new THREE.BufferAttribute(aZ, 4)); geo.setAttribute('aL', new THREE.BufferAttribute(aL, 1)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.computeBoundingBox(); geo.computeBoundingSphere();
   const mat = gmat || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, name: 'Far340 Ground' });
-  const ground = new THREE.Mesh(geo, mat);
-  ground.name = 'Far340 Ground'; ground.receiveShadow = true; ground.castShadow = false;
-  root.add(ground);
-  F.n.verts = nv;
+  const groundOf = (C, z0, nr, st, hOf, name) => {
+    const nc = C.length, nv = nc * nr;
+    const H = new Float32Array(nv);
+    for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) H[r * nc + c] = hOf(C[c], z0 + r * st);
+    const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), aV = new Float32Array(nv * 4), aF = new Float32Array(nv), aT = new Float32Array(nv * 2), aZ = new Float32Array(nv * 4), aL = new Float32Array(nv), col = new Float32Array(nv * 3);
+    for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+      const k = r * nc + c, x = C[c], z = z0 + r * st, h = H[k];
+      const cl = Math.max(0, c - 1), cr = Math.min(nc - 1, c + 1), rd = Math.max(0, r - 1), ru = Math.min(nr - 1, r + 1);
+      const gx = (H[r * nc + cr] - H[r * nc + cl]) / Math.max(1e-3, C[cr] - C[cl]), gz = (H[ru * nc + c] - H[rd * nc + c]) / Math.max(1e-3, (ru - rd) * st);
+      const l = Math.hypot(gx, 1, gz);
+      pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
+      nrm[k * 3] = -gx / l; nrm[k * 3 + 1] = 1 / l; nrm[k * 3 + 2] = -gz / l;
+      const stp = 1 - 1 / l;
+      const rock = clamp(sstep(0.3, 0.62, stp) + 0.3 * sstep(0.64, 0.82, vnoise340(x * 0.07 + 2.1, z * 0.07 + 5.3)), 0, 1);
+      const grav = 0.35 * sstep(0.6, 0.85, vnoise340(x * 0.05 + 7.2, z * 0.05 + 3.9)) * (1 - rock);
+      aV[k * 4] = rock; aV[k * 4 + 1] = grav; aV[k * 4 + 2] = 40; aV[k * 4 + 3] = 0;
+      aT[k * 2] = sstep(0.38, 0.66, vnoise340(x * 0.045 + 1.3, z * 0.045 + 9.1)) * (1 - rock); aT[k * 2 + 1] = 0;
+      if (z <= F.north && x > 51 && x < 56.5) { const top = fin(heightAt(51.9, z)), lowH = fin(heightAt(F.lip[1] + 1.6, z), top); aL[k] = sstep(51.2, 52.6, x) * (1 - sstep(54.2, 56.4, x)) * sstep(1.5, 4.5, top - lowH); }
+      const g = 0.55 + 0.45 * vnoise340(x * 0.06, z * 0.06);
+      col[k * 3] = (0.2 + 0.18 * rock) * g; col[k * 3 + 1] = (0.22 + 0.1 * rock) * g; col[k * 3 + 2] = (0.12 + 0.18 * rock) * g;
+    }
+    const idx = new Uint32Array((nr - 1) * (nc - 1) * 6);
+    let q = 0;
+    for (let r = 0; r < nr - 1; r++) for (let c = 0; c < nc - 1; c++) { const a = r * nc + c, b = a + 1, e = a + nc, f = e + 1; idx[q++] = a; idx[q++] = e; idx[q++] = b; idx[q++] = b; idx[q++] = e; idx[q++] = f; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    geo.setAttribute('aV', new THREE.BufferAttribute(aV, 4)); geo.setAttribute('aF', new THREE.BufferAttribute(aF, 1)); geo.setAttribute('aT', new THREE.BufferAttribute(aT, 2));
+    geo.setAttribute('aZ', new THREE.BufferAttribute(aZ, 4)); geo.setAttribute('aL', new THREE.BufferAttribute(aL, 1)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+    const ground = new THREE.Mesh(geo, mat);
+    ground.name = name; ground.receiveShadow = true; ground.castShadow = false;
+    root.add(ground);
+    F.n.verts += nv;
+    return ground;
+  };
+  F.n.verts = 0;
+  groundOf(C, F.z0, Math.floor((F.z1 - F.z0) / F.st) + 1, F.st, (x, z) => far340H(x, z, heightAt), 'Far340 Ground');
+  if (JOIN385.on) { const S = F.south; groundOf(S.cols, S.z0, Math.round((F.z0 - S.z0) / S.st) + 1, S.st, (x, z) => south385(x, z, heightAt), 'Far340 Ground South'); }
   const hAt = (x, z) => far340H(x, z, heightAt);
   const slopeAt = (x, z) => { const e = 1.5; return Math.hypot(hAt(x + e, z) - hAt(x - e, z), hAt(x, z + e) - hAt(x, z - e)) / (2 * e); };
   const T = (n) => (assets && assets.trees && assets.trees.getObjectByName(n)) || null;

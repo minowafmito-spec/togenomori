@@ -8,6 +8,7 @@ import {
   GROUND204D, valleyClear204,
   NUSHI211W,
 } from './valley-data.js';
+import { JOIN385 } from './valley-data.js';
 import { SEA329 } from './sea329.js';
 import { SOUTH361 } from './south361.js';
 import { createNpcs, createDialogue } from './npc.js';
@@ -696,6 +697,9 @@ ${GLSL_NOISE}`)
   v1Px = px;
   float rockW = clamp(vV.x, 0.0, 1.0), gravW = clamp(vV.y, 0.0, 1.0), shore = vV.z, trailW = vV.w;
   rockW = max(rockW, 1.0 - smoothstep(0.55, 0.8, an.y)); // a steep face is bare rock (no gravel or soil smeared up it)
+${JOIN385.on ? `  // JOIN385 the bank at the lane's west end (valley-data.js) is earth, not the gorge's rock (whose scree and recess tones start on
+  // z 112 in one straight line: no ground was steep there)
+  float bk385 = smoothstep(41.5, 44.5, wp.x) * (1.0 - smoothstep(115.0, 118.0, wp.z)); rockW *= 1.0 - bk385;` : '  const float bk385 = 0.0;'}
   float aaS = 1.0 - smoothstep(0.012, 0.04, px), aaC = 1.0 - smoothstep(0.04, 0.14, px);
   v1Aa = 1.0 - smoothstep(0.03, 0.16, px);
   // the vale: the forest floor photo at two scales, the trodden trail in the earth photo
@@ -762,7 +766,17 @@ ${LOOK191.on ? `  // (LOOK191 its width breathing along it, as valley-data.js va
   float eg191 = tr9 * (1.0 - tr9) * 4.0 * step(wp.z, 153.0);
   vec3 gr191 = ${LOOK191.low ? 'soil * vec3(1.12, 1.08, 0.98) * (0.8 + 0.4 * v1n(wp.xz * 9.0))' : 'texture2D(uVGrav, wp.xz * 1.7 + 0.3).rgb * 0.9'}; // (q=low: a soil grit, no gravel texture)
   soil = mix(soil, mix(gr191, soil * vec3(0.7, 0.75, 0.5), smoothstep(0.4, 0.6, v1n(wp.xz * 3.3 + 2.0))), eg191 * 0.45 * smoothstep(0.35, 0.65, v1n(wp.xz * 1.1 + 15.0)));` : ''}
-  float hS = (1.0 - tr) * 0.012 * v1n(wp.xz * 9.0) * v1bl(9.0);
+${JOIN385.on ? `  // JOIN385 its face in the tones of the forest's bank beside it (world.js LAND218): dark humus and moss in blotches, grey stone
+  // coming through where it is steep, the floor photo's own value kept as its grain
+  float st385 = 0.0;
+  if (bk385 > 0.002) {
+    float n5 = v1n(wp.xz * 0.29 + 401.0), m5 = v1n(wp.xz * 0.87 + 409.0), o5 = v1n(wp.xz * 2.6 + 419.0);
+    st385 = smoothstep(0.565, 0.635, n5 * 0.4 + m5 * 0.35 + o5 * 0.25 - 0.01) * (1.0 - smoothstep(0.86, 0.96, an.y)) * bk385;
+    vec3 d5 = mix(vec3(0.072, 0.058, 0.034), vec3(0.042, 0.066, 0.02), smoothstep(0.42, 0.7, n5 * 0.6 + m5 * 0.4) * 0.6);
+    d5 = mix(d5, mix(vec3(0.068, 0.063, 0.053), vec3(0.138, 0.128, 0.11), o5 * 0.6 + m5 * 0.4) * (0.82 + 0.36 * v1n(wp.xz * 1.9 + 449.0)), st385);
+    soil = mix(soil, d5 * clamp(pow(max(dot(soil, vec3(0.3, 0.59, 0.11)), 1e-4) / 0.06, 0.6), 0.6, 1.5), bk385 * 0.92);
+  }
+` : ''}  float hS = (1.0 - tr) * 0.012 * v1n(wp.xz * 9.0) * v1bl(9.0)${JOIN385.on ? ' + st385 * (0.03 + 0.03 * v1n(wp.xz * 3.7 + 11.0)) * v1bl(3.7)' : ''};
   // river gravel
   // (each stone is a rounded blob smaller than its cell, of its own size and tone, lying in coarse sand: wide uneven
   // gaps, a soft shade round its foot; cobbles come in drifts, pebbles everywhere; far off both fade to their mean)
@@ -1023,11 +1037,11 @@ ${LOOK186.on ? `  // LOOK186 packed earth and stone (was a smooth beige plane wi
   v1H = mix(v1H, hS, sod5);` : ''}
   // LOOK182 the foot of a wall (vF: ground a metre or two under a rise of metres): fallen grit and stones over the
   // rock's smooth pale lower face and the floor against it, darker and damp-looking, along a ragged line
-  float footK = smoothstep(0.15, 0.7, vF + (v1n(wp.xz * 0.9 + wp.y * 0.5) - 0.5) * 0.5) * (1.0 - flatK * 0.5);
+  float footK = smoothstep(0.15, 0.7, vF + (v1n(wp.xz * 0.9 + wp.y * 0.5) - 0.5) * 0.5) * (1.0 - flatK * 0.5) * (1.0 - bk385);
 ${LOOK186.on ? `  // LOOK186 scree: the foot of a wall and the steep apron under the cliff pieces (a pale smooth plaster band, the
   // river's pebbles smeared down it from above) as dark broken rock of mixed sizes: angular blocks in the plane the
   // face is most turned to, grit between them from the gravel map projected three ways (no stretched stones)
-  float apr = (1.0 - smoothstep(0.8, 0.94, an.y)) * smoothstep(${GROUND195.on ? '0.56, 0.7' : LOOK189.on ? '0.4, 0.62' : '0.18, 0.42'}, an.y) * step(112.0, wp.z) * (1.0 - smoothstep(-0.1, -0.4, shore));${SHELF209.on ? `
+  float apr = (1.0 - smoothstep(0.8, 0.94, an.y)) * smoothstep(${GROUND195.on ? '0.56, 0.7' : LOOK189.on ? '0.4, 0.62' : '0.18, 0.42'}, an.y) * step(112.0, wp.z) * (1.0 - bk385) * (1.0 - smoothstep(-0.1, -0.4, shore));${SHELF209.on ? `
   // SHELF209 the shelf's outer lip (vL) is no apron: its rock rolls over without scree or the recess tone
   float lip209 = smoothstep(0.15, 0.6, vL);
   apr *= 1.0 - lip209;` : ''}
@@ -1060,19 +1074,19 @@ ${LOOK186.on ? `  // LOOK186 scree: the foot of a wall and the steep apron under
   // smooth grey wall in steps) as the rock's own shaded recess, darker and warmer, broken in tone
   // (GROUND195 on to ~55 deg: on the shelf the faces of 66-71 deg under the pieces' overhangs read as a pale grey
   // sheet through the rock)
-  float rec6 = (1.0 - smoothstep(${GROUND195.on ? '0.4, 0.62' : '0.12, 0.4'}, an.y)) * step(112.0, wp.z) * (1.0 - flatK);
+  float rec6 = (1.0 - smoothstep(${GROUND195.on ? '0.4, 0.62' : '0.12, 0.4'}, an.y)) * step(112.0, wp.z) * (1.0 - bk385) * (1.0 - flatK);
   col = mix(col, ${RECESS235} * (0.7 + 0.5 * v1fbm(wp.xz * 0.8 + wp.y * 0.6)), rec6 * 0.92);${GROUND200.on ? `
   // GROUND200 (QA197 hs-gShelf: a thin pale curved streak across the shelf's dark recess) these faces stand a hand in
   // front of the cliff pieces, where the sun's shadow map leaks a soft band of light: no direct sun on them (the
   // rock's faces only), and the band of 37-52 deg faces under rec6's reach takes its shaded recess tone too (the sky
   // light on its pale albedo kept a fainter arc)
-  v2Rec = (1.0 - smoothstep(0.62, 0.8, an.y)) * step(112.0, wp.z) * (1.0 - flatK) * smoothstep(0.35, 0.7, rockW);
+  v2Rec = (1.0 - smoothstep(0.62, 0.8, an.y)) * step(112.0, wp.z) * (1.0 - bk385) * (1.0 - flatK) * smoothstep(0.35, 0.7, rockW);
   col = mix(col, ${RECESS235} * (0.7 + 0.5 * v1fbm(wp.xz * 0.8 + wp.y * 0.6)), v2Rec * (1.0 - rec6) * 0.88);` : ''}
   v1H = mix(v1H, (bOn * 0.05 + bOn2 * 0.02) * v1bl(5.0) + sgl * 0.02, scrK);${L242 ? `
   // LOOK242 a steep face (about 55 deg and over) as the cliff pieces' own rock: their colour map on the face's two
   // upright planes (fine, its place shifted by the slow noises above; and broad for the tone: q=high), in the beds,
   // joints and fractures computed above, moss on the beds' ledges, all of it in the bump; the sun given back
-  float k242 = (1.0 - smoothstep(${F242.from.toFixed(2)}, ${F242.to.toFixed(2)}, an.y)) * step(${F242.z0.toFixed(1)}, wp.z) * uC242.x;
+  float k242 = (1.0 - smoothstep(${F242.from.toFixed(2)}, ${F242.to.toFixed(2)}, an.y)) * step(${F242.z0.toFixed(1)}, wp.z) * (1.0 - bk385) * uC242.x;
   if (k242 > 0.002) {
     vec2 pw2 = vec2(an.x, an.z); pw2 *= pw2; pw2 *= pw2; pw2 /= max(pw2.x + pw2.y, 1e-4);
     vec2 wq2 = (vec2(bEdge, blot) - 0.5) * ${F242.warp.toFixed(2)} + vec2(bedTone * 0.31, 0.0);
@@ -1767,7 +1781,7 @@ export async function buildValley({ scene, assets, world, quality = {}, forestOb
       pos[o * 3] = x; pos[o * 3 + 1] = g.h[k] - (z < VALLEY.z0 + 0.6 ? 0.05 : 0); pos[o * 3 + 2] = z;
       const hl = g.h[j * g.nx + Math.max(0, i - 1)], hr = g.h[j * g.nx + Math.min(g.nx - 1, i + 1)];
       const hd = g.h[Math.max(0, j - 1) * g.nx + i], hu = g.h[Math.min(g.nz - 1, j + 1) * g.nx + i];
-      const nx = -(hr - hl) / (2 * g.step), nz = -(hu - hd) / (2 * g.step), nl = Math.hypot(nx, 1, nz);
+      const nx = -(hr - hl) / ((JOIN385.on && (i === 0 || i === g.nx - 1) ? 1 : 2) * g.step), nz = -(hu - hd) / (2 * g.step), nl = Math.hypot(nx, 1, nz);
       nrm[o * 3] = nx / nl; nrm[o * 3 + 1] = 1 / nl; nrm[o * 3 + 2] = nz / nl;
       aV[o * 4] = g.rock[k] / 255; aV[o * 4 + 1] = g.gravel[k] / 255; aV[o * 4 + 2] = g.shore[k]; aV[o * 4 + 3] = trailAt(x, z);
       aF[o] = footAt(i, j, x, z);
