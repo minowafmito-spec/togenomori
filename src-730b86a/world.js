@@ -15951,6 +15951,7 @@ export function resolveCircle(pos, radius, colliders, hunterCopy = false) {
       if (ex * ex + ez * ez >= em * em) continue;
     }
     if (sy238 === sy238 && topOf238(c, heightAt) <= sy238) continue;
+    if (c.over387 <= sy238) continue;
     if (sy238 === sy238 && c.tree295 && c.tree295.fork5 <= sy238) continue;
     let cx = c.x, cz = c.z;
     const ln = c.line;

@@ -38,7 +38,8 @@ import { bakePan358 } from './pan358.js';
 import { RIPPLE358, ripples358 } from './ripple358.js';
 import { WEATHER, weatherForHunt, makeWeather, wetMaterials, makeRain, WX_UNIFORMS, WX_WORLD } from './weather.js';
 import { buildValley } from './valley.js';
-import { rockSeg236, inRock236, ROCK236 } from './valley.js';
+import { LEDGE387, top387, step387, under387 } from './ledge387.js';
+import { rockSeg236, inRock236, ROCK236, rockOut387 } from './valley.js';
 import { CAM236, spheresSeg236, ease236, logSpheres236 } from './cam236.js';
 import { SWIM238, swimInfo238 } from './swim238.js';
 import { DIVE330, LIVE330, diveLens330 } from './dive330.js';
@@ -2863,6 +2864,7 @@ function env238Of() {
       return x > b.minX + 0.5 && x < b.maxX - 0.5 && z > b.minZ + 0.5 && z < b.maxZ - 0.5;
     },
     inRock: valley ? (x, y, z) => inRock236(x, y, z, 0.04) : null,
+    out387: valley ? rockOut387 : null,
     rock247: ROPE247.on ? face245 : null,
     roof247: ROPE247.on ? (x, z) => Math.abs(z - LAYOUT.gateZ) < 0.8 && Math.abs(x - LAYOUT.gateX) < 2.3 : null,
   };
@@ -3296,6 +3298,7 @@ function reach240Tops() {
   R240.cols = world.colliders.length;
   const n = CLIMB294.on ? measureTops240(scene, world.colliders, heightAt, camp294, FREE218.on ? FREE218.closures : null)
     : measureTops240(scene, world.colliders, heightAt, VERT238.campZ, FREE218.on ? FREE218.closures : null);
+  LEDGE387.n.under = (LEDGE387.n.under || 0) + under387(world.colliders, heightAt);
   R240.ms += performance.now() - t0;
   return n;
 }
@@ -5837,6 +5840,7 @@ function lensGuard236(dt) {
   const ms = performance.now() - t0;
   cam236.ms += ms; cam236.frames++; if (ms > cam236.worst) cam236.worst = ms;
 }
+window.__ledge387 = { LEDGE387, top387, step387 };
 window.__cam236 = { CAM236, cam236, ROCK236, rockSeg236, inRock236 };
 const LENS185 = { boarPad: 0.45, boarTop: 1.6, nushiPad: 0.5, nushiTop: 2.3 };
 const lens185 = { cap: { ax: 0, az: 0, bx: 0, bz: 0, r: 0 }, opt: { lateral: true, side: 1 }, pushes: 0 };

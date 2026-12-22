@@ -29,6 +29,7 @@ import { SWIM238 } from './swim238.js';
 import { GORGE251 } from './gorge251.js';
 import { load251, dressValley251, pushGlsl251 } from './gorge251-view.js';
 import { HEAD348 } from './head348.js';
+import { LEDGE387, build387 } from './ledge387.js';
 import { ridgeSide373 } from './ridge373.js';
 import { PERF252 } from './perf252.js';
 import { PERF253 } from './perf253.js';
@@ -348,6 +349,28 @@ export function inRock236(x, y, z, pad) {
     if (camRock(CAM174.dms[B[k + 13]] || CAM174.dms[0], lo236[0], lo236[1], lo236[2], pad / Math.abs(B[k + 9]))) return true;
   }
   return false;
+}
+const AT387 = [0.3, 0.95, 1.6];
+export function rockOut387(x, y, z, r, out) {
+  const B = CAM174.box;
+  let best = 0;
+  out[0] = 0; out[1] = 0;
+  if (!B || !CAM174.dms || !Number.isFinite(x + y + z + r)) return false;
+  for (let i = 0, k = 0; i < CAM174.n; i++, k += CAM174.stride) {
+    const cx = B[k + 10] - x, cz = B[k + 11] - z, R = B[k + 12] + r;
+    if (cx * cx + cz * cz > R * R) continue;
+    const D = CAM174.dms[B[k + 13]] || CAM174.dms[0], G = D.G;
+    for (let q = 0; q < 3; q++) {
+      pieceLocal236(k, x - B[k], y + AT387[q] - B[k + 1], z - B[k + 2], lo236);
+      const mx = lo236[0], my = lo236[1];
+      if (!(mx >= G[0] && mx < G[1] && my >= G[2] && my < G[3])) continue;
+      const f = D.dm[Math.floor((my - G[2]) / (G[3] - G[2]) * CAM174.dmM) * CAM174.dmN + Math.floor((mx - G[0]) / (G[1] - G[0]) * CAM174.dmN)];
+      if (!(f > -1e8)) continue;
+      const p = ((f - lo236[2]) * Math.abs(B[k + 9]) + r) / Math.max(0.2, B[k + 5]);
+      if (p > best && p < 3) { best = p; out[0] = B[k + 4] * p; out[1] = B[k + 3] * p; }
+    }
+  }
+  return best > 0.01;
 }
 const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const rng = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -2547,6 +2570,21 @@ export async function buildValley({ scene, assets, world, quality = {}, forestOb
       ch.add(im); cliffN += list.length; ims252.push(im);
     });
     LOOK242.n.cliff = cliffN;
+    if (LEDGE387.on) {
+      try {
+        const variants = cliffMeshes.map((cm, i) => {
+          const p = cm.geometry.attributes.position, pos = new Float32Array(p.count * 3);
+          for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j); pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = p.getZ(j) - cliffBend186(x, y, taps[i]); }
+          return { pos, idx: cm.geometry.index ? cm.geometry.index.array : null };
+        });
+        const pieces = [], M7 = new THREE.Matrix4();
+        for (const im of ims252) {
+          im.updateWorldMatrix(true, false);
+          for (let j = 0; j < im.count; j++) { im.getMatrixAt(j, m4); M7.multiplyMatrices(im.matrixWorld, m4); pieces.push({ v: im.userData.variant, e: M7.elements.slice() }); }
+        }
+        build387({ variants, pieces, ground: valleyHeight });
+      } catch (e) { console.warn('[ledge387] the rocks\' tops are not ground: ' + (e && e.message)); }
+    }
     if (src252) {
       try { lod252 = build252({ src: src252, root, meshes: cliffMeshes, ims: ims252, low }); }
       catch (e) { console.warn('[perf252] the wall pieces drawn as before: ' + (e && e.message)); for (const im of ims252) im.visible = true; }
@@ -2572,6 +2610,7 @@ export async function buildValley({ scene, assets, world, quality = {}, forestOb
         const ax = cx + nz * half, az = cz - nx * half, ex = -nz * half * 2, ez = nx * half * 2;
         if (!Number.isFinite(ax + az + ex + ez)) continue;
         world.colliders.push({ x: cx, z: cz, r: K.r, rock: true, wall242: true, line: { ax, az, ex, ez, il2: 1 / (ex * ex + ez * ez) } });
+        world.colliders[world.colliders.length - 1].over387 = w.y + 3.2;
         LOOK242.n.keep++;
       }
     }

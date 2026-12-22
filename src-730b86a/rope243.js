@@ -70,7 +70,7 @@ export function clear243(x, z, y, hFn) {
     if (c.line) continue;
     const dx = x - c.x, dz = z - c.z, m = c.r + R;
     if (dx * dx + dz * dz >= m * m) continue;
-    if (topOf238(c, hFn) <= sy) continue;
+    if (topOf238(c, hFn) <= sy || c.over387 <= sy) continue;
     return false;
   }
   const L = lines243();
@@ -79,7 +79,7 @@ export function clear243(x, z, y, hFn) {
     const t = Math.max(0, Math.min(1, ((x - ln.ax) * ln.ex + (z - ln.az) * ln.ez) * ln.il2));
     const dx = x - ln.ax - ln.ex * t, dz = z - ln.az - ln.ez * t, m = c.r + R;
     if (dx * dx + dz * dz >= m * m) continue;
-    if (topOf238(c, hFn) <= sy) continue;
+    if (topOf238(c, hFn) <= sy || c.over387 <= sy) continue;
     return false;
   }
   return true;

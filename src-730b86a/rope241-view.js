@@ -1,29 +1,60 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { ROPE241, rstate241, ropeShape241 } from './rope241.js';
+import { LEDGE387 } from './ledge387.js';
 export const ROPEVIEW241 = {
   file: 'assets/models/rope241.glb',
   seg: 20, sides: 4, r: 0.02, color: 0x8f7a52,
+  lay: { r: 0.016, sides: 8, lay: 0.12, deep: 0.005, near: [0.55, 1.3], color: 0xa08a60 },
   hip: { pos: [-0.2, 0.02, -0.02], rot: [Math.PI, 0.4, 0.22] },
   tint: [0.6, 0.56, 0.54],
   swing: 0.42,
   marker: { r: [0.14, 0.2], size: 0.03, min: 0.5, max: 3, on: 0xfff0c4, off: 0x9a9a9a, alpha: [0.95, 0.28], far: 8 },
 };
+const COS7 = [], SIN7 = [];
+for (let j = 0; j <= ROPEVIEW241.lay.sides; j++) { const a = j / ROPEVIEW241.lay.sides * Math.PI * 2; COS7.push(Math.cos(a)); SIN7.push(Math.sin(a)); }
+function laid387(mat, L) {
+  mat.color.setHex(L.color);
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLay387;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLay387 = uv;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec2 vLay387;
+float strand387(vec2 q) { return abs(sin(3.14159265 * (3.0 * q.x + q.y / ${(L.lay / 3).toFixed(4)}))); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+float dl387 = length(vViewPosition);
+if (dl387 < ${L.near[1].toFixed(2)}) { float n387 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (n387 >= (dl387 - ${L.near[0].toFixed(2)}) / ${(L.near[1] - L.near[0]).toFixed(2)}) discard; }
+float seen387 = 1.0 - smoothstep(0.25, 0.8, fwidth(vLay387.y) / ${(L.lay / 3).toFixed(4)});
+float h387 = strand387(vLay387);
+float f387 = 0.5 + 0.5 * sin(6.2831853 * (vLay387.y * 26.0 - vLay387.x * 31.0) + 2.0 * sin(vLay387.y * 61.0));
+float b387 = 0.5 + 0.5 * sin(vLay387.y * 2.7 + sin(vLay387.y * 7.1));
+diffuseColor.rgb *= mix(0.86, mix(0.34, 1.06, smoothstep(0.0, 0.55, h387)) * (0.86 + 0.2 * f387 * seen387), seen387) * (0.88 + 0.18 * b387);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if (seen387 > 0.01) {
+  vec3 px387 = dFdx(-vViewPosition), py387 = dFdy(-vViewPosition), r1 = cross(py387, normal), r2 = cross(normal, px387);
+  float hh387 = sqrt(h387 + 0.02) * ${L.deep.toFixed(4)} * seen387, det387 = dot(px387, r1);
+  vec3 g387 = sign(det387) * (dFdx(hh387) * r1 + dFdy(hh387) * r2);
+  normal = normalize(abs(det387) * normal - g387);
+}`);
+  };
+  mat.customProgramCacheKey = () => 'rope387';
+}
 export async function createRope241View({ scene, camera, hunter }) {
-  const V = ROPEVIEW241, N = V.seg, S = V.sides;
+  const V = ROPEVIEW241, N = V.seg, L7 = LEDGE387.on ? V.lay : null, S = L7 ? L7.sides + 1 : V.sides, rad = L7 ? L7.r : V.r;
   const pts = new Float32Array((N + 1) * 3);
   const pos = new Float32Array((N + 1) * S * 3), nor = new Float32Array((N + 1) * S * 3);
-  const idx = new Uint16Array(N * S * 6);
-  for (let i = 0, k = 0; i < N; i++) for (let j = 0; j < S; j++) {
+  const idx = new Uint16Array(N * S * 6), uv7 = L7 ? new Float32Array((N + 1) * S * 2) : null;
+  for (let i = 0, k = 0; i < N; i++) for (let j = 0; j < (L7 ? S - 1 : S); j++) {
     const a = i * S + j, b = i * S + (j + 1) % S, c = a + S, d = b + S;
     idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d;
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+  if (L7) geo.setAttribute('uv', new THREE.BufferAttribute(uv7, 2).setUsage(THREE.DynamicDrawUsage));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   const ropeMat = new THREE.MeshStandardMaterial({ color: V.color, roughness: 1, metalness: 0 });
   ropeMat.name = 'Rope241 Hemp';
+  if (L7) laid387(ropeMat, L7);
   const rope = new THREE.Mesh(geo, ropeMat);
   rope.name = 'Rope241'; rope.frustumCulled = false; rope.castShadow = false; rope.receiveShadow = false;
   scene.add(rope);
@@ -79,6 +110,7 @@ export async function createRope241View({ scene, camera, hunter }) {
   }
   function drawRope(ax, ay, az, bx, by, bz, sag) {
     ropeShape241(ax, ay, az, bx, by, bz, sag, N, pts);
+    let m7 = 0;
     for (let i = 0; i <= N; i++) {
       const i0 = Math.max(0, i - 1) * 3, i1 = Math.min(N, i + 1) * 3, k = i * 3;
       t.set(pts[i1] - pts[i0], pts[i1 + 1] - pts[i0 + 1], pts[i1 + 2] - pts[i0 + 2]);
@@ -87,12 +119,15 @@ export async function createRope241View({ scene, camera, hunter }) {
       n1.crossVectors(t, Math.abs(t.y) > 0.95 ? X : UP).normalize();
       n2.crossVectors(t, n1).normalize();
       for (let j = 0; j < S; j++) {
-        const c = j === 0 ? 1 : j === 2 ? -1 : 0, s = j === 1 ? 1 : j === 3 ? -1 : 0, o = (i * S + j) * 3;
+        const c = L7 ? COS7[j] : j === 0 ? 1 : j === 2 ? -1 : 0, s = L7 ? SIN7[j] : j === 1 ? 1 : j === 3 ? -1 : 0, o = (i * S + j) * 3;
         const nx = n1.x * c + n2.x * s, ny = n1.y * c + n2.y * s, nz = n1.z * c + n2.z * s;
         nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz;
-        pos[o] = pts[k] + nx * V.r; pos[o + 1] = pts[k + 1] + ny * V.r; pos[o + 2] = pts[k + 2] + nz * V.r;
+        pos[o] = pts[k] + nx * rad; pos[o + 1] = pts[k + 1] + ny * rad; pos[o + 2] = pts[k + 2] + nz * rad;
+        if (L7) { uv7[(i * S + j) * 2] = j / (S - 1); uv7[(i * S + j) * 2 + 1] = m7; }
       }
+      if (L7 && i < N) m7 += Math.hypot(pts[k + 3] - pts[k], pts[k + 4] - pts[k + 1], pts[k + 5] - pts[k + 2]);
     }
+    if (L7) geo.attributes.uv.needsUpdate = true;
     geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
     rope.visible = true; st.drawn = true; st.sag = sag; st.n++;
   }

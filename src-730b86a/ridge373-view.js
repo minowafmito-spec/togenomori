@@ -3,6 +3,7 @@ import { RIDGE373, thicket373 } from './ridge373.js';
 import { DESERT291 } from './desert291.js';
 import { PHONE362 } from './phone362.js';
 import { WAY386 } from './way386.js';
+import { LEDGE387 } from './ledge387.js';
 import { card340, cardMesh340 } from './area229.js';
 const fin = (v, d = 0) => (Number.isFinite(v) ? v : d);
 const v3 = (a) => `vec3(${a.map((v) => Number(v).toFixed(4)).join(', ')})`;
@@ -117,7 +118,7 @@ export function buildRidge373(d) {
   }
   scene.add(root);
   if (Array.isArray(colliders)) for (const c of T.cols) colliders.push({ x: c.x, z: c.z, r: c.r, low: true, thorn294: true, top238: NaN, m240: 1, ridge373: true });
-  if (WAY386.on && Array.isArray(colliders)) for (const [x, z, r, top] of WAY386.body) colliders.push({ x, z, r, top, rock: true, m240: 1, way386: true });
+  if (WAY386.on && Array.isArray(colliders)) for (const [x, z, r, top] of WAY386.body) colliders.push({ x, z, r, top, rock: true, m240: 1, way386: true, ...(LEDGE387.on ? { over387: top - 0.5 } : null) });
   R.n.bushes = T.bushes.length; R.n.cols = Array.isArray(colliders) ? T.cols.length : 0; R.n.cells = cells.size; R.n.near = near; R.n.cards = cards; R.n.ms = Math.round(performance.now() - t0);
   if (typeof window !== 'undefined') window.__ridge373 = { RIDGE373: R, root };
   console.info('[ridge373] the thicket: ' + JSON.stringify(R.n));

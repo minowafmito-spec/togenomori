@@ -1,4 +1,5 @@
 import { VERT238, camp294, env238, probeH238, supportH238, vstate238, ropeMantle238, ropeAir238, ropeGround238, ropeTake238 } from './vert238.js';
+import { LEDGE387, over387 } from './ledge387.js';
 import { landOk240 } from './reach240.js';
 import { ROPE243, LAND243, siteOk243, pointAnchor243, why243, points243, clear243 } from './rope243.js';
 import { ROPE247, side247, sideAt247 } from './rope247.js';
@@ -112,8 +113,9 @@ export function findRappel241(x, z, Y, vx, vz, hFn, out) {
   const C = ROPE241, P = C.rappel, st = C.step, n = Math.min(PROF.length, Math.floor(P.far / st));
   let m = 0;
   for (; m < n; m++) {
-    const v = probeH238(x + vx * (m + 1) * st, z + vz * (m + 1) * st, hFn);
+    let v = probeH238(x + vx * (m + 1) * st, z + vz * (m + 1) * st, hFn);
     if (!fin(v)) break;
+    if (LEDGE387.live) v = over387(x + vx * (m + 1) * st, z + vz * (m + 1) * st, v, Y + VERT238.stepTol);
     PROF[m] = v;
   }
   let e = -1;
@@ -280,7 +282,10 @@ function put(P, src, k) {
   for (const key in src) { if (key === 'ls') continue; const v = src[key]; P[key] = k >= 1 || P[key] === undefined ? v : P[key] + (v - P[key]) * k; }
 }
 function putLs(R, src, k) { R.lsT[0] += (src.ls[0] - R.lsT[0]) * clamp01(k); R.lsT[1] += (src.ls[1] - R.lsT[1]) * clamp01(k); }
-function gAt(R, s, H) { return FIX252.on && R.side.o !== 0 ? probe247(R.x0 + R.dx * s, R.z0 + R.dz * s, H) : probeH238(R.x0 + R.dx * s, R.z0 + R.dz * s, H); }
+function gAt(R, s, H) {
+  const x = R.x0 + R.dx * s, z = R.z0 + R.dz * s, g = FIX252.on && R.side.o !== 0 ? probe247(x, z, H) : probeH238(x, z, H);
+  return LEDGE387.live && R.a.kind === 'rappel' && fin(g) && R.y > R.a.ay - LEDGE387.rope.from ? over387(x, z, g, R.y + VERT238.stepTol) : g;
+}
 function floorAt(R, s, H) {
   const T = ROPE241.travel, A = R.a;
   let g = gAt(R, s, H);
@@ -469,6 +474,8 @@ function rappelStep(h, R, dt, input, ev, P, H) {
   if (fin(gN)) R.s = s1; else gN = gAt(R, R.s, H);
   if (!fin(gN)) gN = R.y;
   if (lb9) gN = limbFloor249(R.x0 + R.dx * R.s, R.z0 + R.dz * R.s, gN, R.y);
+  const o7 = LEDGE387.live && R.out > 1e-3 ? R.out : 0;
+  if (o7) { const gO = gAt(R, R.s + o7, H); if (fin(gO) && gO > gN && gO < R.y + VERT238.stepTol) gN = gO; }
   R.y = Math.max(gN, R.y - Math.sqrt(Math.max(0, step * step - (R.s - s0) * (R.s - s0))));
   if (!fin(R.s + R.y)) { R.s = s0; R.y = y0; R.n.nan++; letGo(h, R, ev, 'stuck'); return; }
   const trav = Math.hypot(R.s - s0, R.y - y0);
@@ -477,7 +484,7 @@ function rappelStep(h, R, dt, input, ev, P, H) {
   R.creak += trav;
   if (R.creak > C.rasp) { R.creak -= C.rasp; ev.push({ type: 'rasp241' }); }
   R.onFace = R.y - gN < 0.5;
-  const x = R.x0 + R.dx * R.s, z = R.z0 + R.dz * R.s;
+  const x = R.x0 + R.dx * (R.s + o7), z = R.z0 + R.dz * (R.s + o7);
   R.len = Math.hypot(A.ax - x, A.ay - (R.y + 1.2), A.az - z);
   const over = smooth((A.ay - R.y) / 1.2), sn = Math.sin(R.ph);
   put(P, POSE.taut, 1 - over); put(P, POSE.rappel, over); putLs(R, POSE.rappel, over);
@@ -520,6 +527,16 @@ export function ropeAfter241(h, dt, px, pz, py, ev, hFn) {
       R.out += (need - R.out) * (1 - Math.exp(-(need > R.out ? O.rate : O.back) * (dt > 0 ? dt : 0)));
       if (!fin(R.out)) R.out = 0;
       if (R.out > 1e-3) { h.pos.x -= R.dx * R.out; h.pos.z -= R.dz * R.out; ROPE247.n.outRock++; }
+    } else if (LEDGE387.live && ENV.inRock && ph === 'rappel') {
+      const O = ROPE247.out, D = LEDGE387.rope;
+      let need = 0;
+      if (R.a.ay - R.y > D.from) for (; need < D.max; need += O.step) {
+        const x7 = h.pos.x + R.dx * (need - D.legs), z7 = h.pos.z + R.dz * (need - D.legs);
+        if (!ENV.inRock(x7, R.y + O.h, z7) && !ENV.inRock(x7, R.y + O.h2, z7) && !ENV.inRock(x7, R.y + D.head, z7)) break;
+      }
+      R.out += (need - R.out) * (1 - Math.exp(-(need > R.out ? D.rate : O.back) * (dt > 0 ? dt : 0)));
+      if (!fin(R.out)) R.out = 0;
+      if (R.out > 1e-3) { h.pos.x += R.dx * R.out; h.pos.z += R.dz * R.out; }
     } else R.out = 0;
   }
   if (!fin(h.pos.x + h.pos.y + h.pos.z)) {

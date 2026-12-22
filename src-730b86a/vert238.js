@@ -9,6 +9,7 @@ import { EASY299, scr294, faceKeys299, CLIMB337 } from './climb294.js';
 import { CLIMB294, rises294, scrambleV294, drain294, scrambleStart294, fallLine294 } from './climb294.js';
 import { TREE295, trunkAt295, treeTop295, treeSeat295, canHold295, fallTime295, plungeMul295, plungeWay295, clearSpeed295 } from './tree295-data.js';
 import { TREE327, perch327, way327, lead327, edge327, up327, down327, hang327 } from './tree327.js';
+import { LEDGE387, top387, over387, on387 } from './ledge387.js';
 export const FACE243 = !/[?&]rope243=0\b/.test(Q);
 export const SHORE308 = { on: !/[?&]shore308=0\b/.test(Q), press: 0.3, sink: 1.0, n: { grabs: 0, downs: 0 } };
 export const BUG340 = { on: !/[?&]bug340=0\b/.test(Q), stall: 2, move: 0.3, down: 0.2, hop: { up: 3.0, out: 3.2 }, far: 6, n: { lets: 0, stalls: 0, downs: 0 } };
@@ -33,7 +34,7 @@ if (MOVE239.on) { VERT238.cam.pitch = MOVE239.cam.pitch; VERT238.cam.back = MOVE
 if (FACE243 && REACH240.on) REACH240.catch.max = Math.max(REACH240.catch.max, 3.85);
 export const VRC238 = { free: false, standY: NaN, dropOK: false, grade: NaN, own: false, feetY: NaN, soft5: null, hand337: false };
 export const VTOP238 = { on: false, y: NaN };
-const ENV = { h: null, cols: null, blocked: null, climbable: null, inBounds: null, inRock: null, reach: null, water: null, seats247: null, hooks249: null, refuses: null, wet: null, camp: null, seats295: [] };
+const ENV = { h: null, cols: null, blocked: null, climbable: null, inBounds: null, inRock: null, reach: null, water: null, seats247: null, hooks249: null, refuses: null, wet: null, camp: null, out387: null, seats295: [] };
 export const camp294 = (x, z) => (CLIMB294.on && ENV.camp ? !!ENV.camp(x, z) : !(z > VERT238.campZ));
 const maxH294 = () => (EASY299.on ? EASY299.climb.maxH : CLIMB294.on ? CLIMB294.climb.maxH : VERT238.climb.maxH);
 const wet294 = () => !!(CLIMB294.on && ENV.wet && ENV.wet());
@@ -131,6 +132,7 @@ export function supportH238(x, z, maxTop, hFn) {
     const t = topOf238(c, hFn);
     if (t <= maxTop && t > g) g = t;
   }
+  if (LEDGE387.live && fin(maxTop)) g = over387(x, z, g, maxTop);
   return (ENV.seats247 || ENV.seats295.length) && !OFF5 && fin(maxTop) ? seatTop247(x, z, g, maxTop, 0.12) : g;
 }
 export function probeH238(x, z, hFn) {
@@ -156,7 +158,7 @@ export function probeLedge238(x, z, dx, dz, Y, hFn, out) {
   out.ok = false; out.H = NaN;
   if (!fin(x + z + dx + dz + Y)) return out;
   const P = VERT238.ledge, s0 = P.probe[0], st = P.probe[2], n = Math.min(SMP.length, Math.floor((P.probe[1] - s0) / st + 1e-6) + 1);
-  for (let i = 0; i < n; i++) { const s = s0 + i * st; SMP[i] = probeH238(x + dx * s, z + dz * s, hFn); }
+  for (let i = 0; i < n; i++) { const s = s0 + i * st; SMP[i] = probeH238(x + dx * s, z + dz * s, hFn); if (LEDGE387.live) SMP[i] = over387(x + dx * s, z + dz * s, SMP[i], Infinity); }
   let i0 = -1;
   for (let i = 0; i < n; i++) {
     const v = SMP[i], rise = i === 0 ? (v - Y) * st / s0 : v - SMP[i - 1];
@@ -267,6 +269,7 @@ const CF = { ok: false, kind: '', c: null, nx: 0, nz: 0, wall: false, wx: 0, wz:
 const FC = { ok: false, x: 0, z: 0, d: 0 };
 function startMantle(h, V, x1, z1, y1, H, vault, fromClimb, ev) {
   const M = V.m, L = VERT238.ledge;
+  if (LEDGE387.live) { const t7 = top387(x1, z1); if (t7 > y1 && t7 <= y1 + LEDGE387.skirt.up) { H += t7 - y1; y1 = t7; } }
   M.x0 = h.pos.x; M.z0 = h.pos.z; M.y0 = h.pos.y;
   M.x1 = x1; M.z1 = z1; M.y1 = y1; M.H = H; M.vault = vault; M.fromClimb = fromClimb; M.rev = false; M.rev337 = false;
   { const g0 = ENV.h ? ENV.h(M.x0, M.z0) : NaN; M.low = fin(g0) ? Math.max(0, g0 - M.y0) : 0; }
@@ -297,7 +300,7 @@ export function climbRoute238(x, z, f, Y, hFn) {
   const st = REACH240.route.step;
   for (let y = Y, yM = Y + maxH294() + 1e-6; y <= yM; y += st) {
     if (!climbPlace(null, RV, y, K.x, K.z, hFn)) return y > Y && easedOff294(K, y, hFn);
-    probeLedge238(ledgeX243(K), ledgeZ243(K), -K.nx, -K.nz, y, hFn, PLR);
+    topOut387(K, y, hFn, PLR);
     if (PLR.ok && PLR.H <= C.reachTop) {
       return (!ENV.inBounds || ENV.inBounds(PLR.lx, PLR.lz)) && hands337(PLR.lx, PLR.lz) && landOk(PLR.top, PLR.lx, PLR.lz, hFn);
     }
@@ -357,7 +360,7 @@ function climbPlace(h, V, Y, x, z, hFn) {
   if (!(nl > 1e-3)) return false;
   nx /= nl; nz /= nl;
   let so = C.standoff;
-  if (ENV.inRock) for (let k = 0; k < 8 && (ENV.inRock(FC.x + nx * so, Y + 1.25, FC.z + nz * so) || ENV.inRock(FC.x + nx * so, Y + 0.6, FC.z + nz * so)); k++) so += 0.12;
+  if (ENV.inRock) for (let k = 0, n7 = LEDGE387.live ? 16 : 8; k < n7 && (ENV.inRock(FC.x + nx * so, Y + 1.25, FC.z + nz * so) || ENV.inRock(FC.x + nx * so, Y + 0.6, FC.z + nz * so)); k++) so += 0.12;
   const rx = FC.x + nx * so, rz = FC.z + nz * so;
   if (!fin(rx + rz) || (ENV.inBounds && !ENV.inBounds(rx, rz))) return false;
   K.nx = nx; K.nz = nz; K.x = rx; K.z = rz; K.Y = Y;
@@ -366,6 +369,13 @@ function climbPlace(h, V, Y, x, z, hFn) {
 }
 const ledgeX243 = (K) => (FACE243 && K.kind !== 'col' && K.so243 > 0 && fin(K.fx243) ? K.fx243 : K.x);
 const ledgeZ243 = (K) => (FACE243 && K.kind !== 'col' && K.so243 > 0 && fin(K.fz243) ? K.fz243 : K.z);
+function topOut387(K, Y, hFn, out) {
+  if (LEDGE387.live && K.kind !== 'col') {
+    probeLedge238(K.x, K.z, -K.nx, -K.nz, Y, hFn, out);
+    if (out.ok && out.H <= VERT238.climb.reachTop && Math.abs(top387(out.lx, out.lz) - out.top) < 0.3) return out;
+  }
+  return probeLedge238(ledgeX243(K), ledgeZ243(K), -K.nx, -K.nz, Y, hFn, out);
+}
 const TK5 = { ok: false, x: 0, z: 0, r: 0, y: 0 };
 const WAY5 = [0, 0], WO7 = [0], ST7 = [0, 0], DN7 = { way: null, step: null, x: 0, y: 0, z: 0 };
 function seatOn295(c, s) {
@@ -683,19 +693,23 @@ function wide337(x, z, g, H) {
   for (let i = 0; i < 8; i += 2) if (supportH238(x + SQ337[i] * CLIMB337.wide, z + SQ337[i + 1] * CLIMB337.wide, g + 0.05, H) >= g - 0.15) n++;
   return n >= 2;
 }
-const DN337 = { x: 0, z: 0, y: 0, nx: 0, nz: 1 };
+const DN337 = { x: 0, z: 0, y: 0, nx: 0, nz: 1, so: 0 };
 const RV3 = { cl: { kind: 'terrain', c: null, nx: 0, nz: 1, x: 0, z: 0, Y: 0, so243: 0 } };
+let WY7 = 0, WH7 = null;
+const W7 = (a, b) => over387(a, b, WH7(a, b), WY7);
 function downEdge337(x, z, Y, dx, dz, H) {
-  const D = CLIMB337.down, N = D.near, C = VERT238.climb;
+  const D = CLIMB337.down, N = D.near, C = VERT238.climb, W = LEDGE387.live ? W7 : H;
+  WY7 = Y + VERT238.stepTol; WH7 = H;
   let s1 = -1;
-  for (let s = N[0]; s <= N[1] + 1e-6; s += N[2]) { const hq = H(x + dx * s, z + dz * s); if (!fin(hq)) return false; if (Y - hq > D.lip) { s1 = s; break; } }
+  for (let s = N[0]; s <= N[1] + 1e-6; s += N[2]) { const hq = W(x + dx * s, z + dz * s); if (!fin(hq)) return false; if (Y - hq > D.lip) { s1 = s; break; } }
   if (s1 < 0) return false;
   const px = x + dx * s1, pz = z + dz * s1;
+  const rock7 = LEDGE387.live && on387(px - dx * N[2], pz - dz * N[2], Y, H(px - dx * N[2], pz - dz * N[2]));
   let gl = 0, gx = 0, gz = 0;
-  for (let q = 1; q <= 3; q++) {
+  for (let q = rock7 ? -9 : 1; q <= 3; q++) {
     const qx = px + dx * 0.3 * q, qz = pz + dz * 0.3 * q, e = 0.25;
     const ax = (H(qx + e, qz) - H(qx - e, qz)) / (2 * e), az = (H(qx, qz + e) - H(qx, qz - e)) / (2 * e), al = Math.hypot(ax, az);
-    if (fin(al) && al > gl) { gl = al; gx = ax; gz = az; }
+    if (fin(al) && al > gl && (!rock7 || -(ax * dx + az * dz) >= 0.5 * al)) { gl = al; gx = ax; gz = az; }
   }
   if (!(gl >= C.minGrad)) return false;
   const nx = -gx / gl, nz = -gz / gl;
@@ -704,11 +718,13 @@ function downEdge337(x, z, Y, dx, dz, H) {
   const K = RV3.cl;
   for (let i = 0; i < D.hang.length; i++) {
     const y = Y - D.hang[i];
-    K.kind = 'terrain'; K.c = null; K.nx = nx; K.nz = nz; K.so243 = 0;
-    if (!climbPlace(null, RV3, y, px + nx * 0.8, pz + nz * 0.8, H)) continue;
-    if (stands337(K.x, K.z, y, supportH238(K.x, K.z, y + 0.1, H), H)) continue;
-    DN337.x = K.x; DN337.z = K.z; DN337.y = y; DN337.nx = K.nx; DN337.nz = K.nz;
-    return true;
+    for (let b = 0.8; b >= (rock7 ? -2.5 : 0.8); b -= 0.6) {
+      K.kind = 'terrain'; K.c = null; K.nx = nx; K.nz = nz; K.so243 = 0;
+      if (!climbPlace(null, RV3, y, px + nx * b, pz + nz * b, H)) continue;
+      if (stands337(K.x, K.z, y, supportH238(K.x, K.z, y + 0.1, H), H)) continue;
+      DN337.x = K.x; DN337.z = K.z; DN337.y = y; DN337.nx = K.nx; DN337.nz = K.nz; DN337.so = K.so243 || 0;
+      return true;
+    }
   }
   return false;
 }
@@ -726,7 +742,7 @@ function lower337(h, V, ev) {
   const M = V.m, D = DN337;
   M.x0 = D.x; M.z0 = D.z; M.y0 = D.y; M.x1 = h.pos.x; M.z1 = h.pos.z; M.y1 = h.pos.y; M.wx = D.x; M.wz = D.z; M.H = h.pos.y - D.y; M.low = 0;
   M.vault = false; M.fromClimb = true; M.catch = false; M.rev = true; M.rev337 = true; M.way = null; M.c = null;
-  M.face = Math.atan2(-D.nx, -D.nz); M.nx337 = D.nx; M.nz337 = D.nz;
+  M.face = Math.atan2(-D.nx, -D.nz); M.nx337 = D.nx; M.nz337 = D.nz; M.so337 = D.so;
   M.T = TREE327.down.T + TREE327.down.turn;
   h.state = 'vert'; V.phase = 'mantle'; V.t = 0; V.air = false; V.vy = 0; V.dt7 = 0;
   h.vel.set(0, 0, 0);
@@ -740,7 +756,7 @@ function lowered337(h, V, ev) {
   h.pos.set(M.x0, M.y0, M.z0);
   V.cool = VERT238.jump.cool;
   F337.nx = M.nx337; F337.nz = M.nz337;
-  startClimb(h, V, F337, ev);
+  startClimb(h, V, F337, ev, M.so337 || 0);
   V.cl.down7 = 1; V.cl.noTop337 = true;
 }
 function treeSeat340(h) { const s = seatUnder295(h.pos.x, h.pos.y, h.pos.z); return s && (s.c || s.g7 || s.limb249) ? s : null; }
@@ -930,7 +946,7 @@ export function vertBegin238(h, dt, input, wish, hasMove, ctx, ev, hFn) {
   if (!(wl > 1e-3)) return V;
   const dx = wish.x / wl, dz = wish.z / wl, x = h.pos.x, z = h.pos.z, Y = h.pos.y;
   const sprint = !!input.sprint && Math.hypot(h.vel.x, h.vel.z) > 5;
-  if (CLIMB337.on && !V.onTop && !ENV.seats295.length && downTry337(h, V, input, dx, dz, x, z, Y, H, dt, ev)) return V;
+  if (CLIMB337.on && (!V.onTop || on387(x, z, Y, H(x, z))) && !ENV.seats295.length && downTry337(h, V, input, dx, dz, x, z, Y, H, dt, ev)) return V;
   probeLedge238(x, z, dx, dz, Y, H, PL);
   const okBounds = PL.ok && (!ENV.inBounds || ENV.inBounds(PL.lx, PL.lz)) && !camp294(PL.lx, PL.lz) && landOk(PL.top, PL.lx, PL.lz, H);
   const kind240 = okBounds ? ledgeKind240(PL.H, L.max, h.st) : '';
@@ -967,7 +983,7 @@ export function vertBegin238(h, dt, input, wish, hasMove, ctx, ev, hFn) {
   const slow239 = Math.hypot(x - V.w239.px, z - V.w239.pz) < MOVE239.wall.slow * dt;
   V.w239.px = x; V.w239.pz = z;
   if (wallPress239(V.w239, tryFace && CF.wall && slow239, dt, C.press + MOVE239.wall.more)) ev.push({ type: 'wall239', x: CF.wx, z: CF.wz });
-  const ax = x + dx * VERT238.drop.probe, az = z + dz * VERT238.drop.probe, ah = H(ax, az);
+  const ax = x + dx * VERT238.drop.probe, az = z + dz * VERT238.drop.probe, ah = over387(ax, az, H(ax, az), Y + LEDGE387.body);
   if (fin(ah) && ah < Y - VERT238.drop.h) V.dropT += dt; else V.dropT = 0;
   return V;
 }
@@ -1067,10 +1083,14 @@ function airCatch(h, V, wish, ev) {
     startMantle(h, V, PL2.lx, PL2.lz, PL2.top, PL2.H, PL2.H < 0.55, false, ev);
     return;
   }
-  if (V.vy < 2 && climbFace238(x, z, dx, dz, Y, ENV.h, CF2).ok) {
-    if (!REACH240.on) startClimb(h, V, CF2, ev);
+  let o7 = 0, face7 = V.vy < 2 && climbFace238(x, z, dx, dz, Y, ENV.h, CF2).ok;
+  if (!face7 && V.vy < 2 && LEDGE387.live && z > CLIMB337.reachZ && ENV.inRock && ENV.inRock(x + dx * 0.55, Y + 1, z + dz * 0.55)) {
+    for (let o = 0.5; o < 2.1 && !face7; o += 0.5) { face7 = climbFace238(x + dx * o, z + dz * o, dx, dz, Y, ENV.h, CF2).ok && CF2.kind === 'terrain'; o7 = o; }
+  }
+  if (face7) {
+    if (!REACH240.on) startClimb(h, V, CF2, ev, o7);
     else if (!(V.routeT > 0)) {
-      if (climbRoute238(x, z, CF2, Y, ENV.h)) { REACH240.n.routeOk++; startClimb(h, V, CF2, ev); }
+      if (climbRoute238(x + dx * o7, z + dz * o7, CF2, Y, ENV.h)) { REACH240.n.routeOk++; startClimb(h, V, CF2, ev, o7); }
       else { V.routeT = REACH240.route.cool; REACH240.n.routeRefused++; }
     }
   }
@@ -1244,7 +1264,7 @@ function climbStep(h, V, dt, input, ctx, ev, P) {
       const t = topOf238(K.c, H);
       if (t - K.Y <= C.reachTop) { top = t; const s = Math.max(0, K.c.r - 0.45); lx = K.c.x + K.nx * s; lz = K.c.z + K.nz * s; }
     } else {
-      probeLedge238(ledgeX243(K), ledgeZ243(K), -K.nx, -K.nz, K.Y, H, PL);
+      topOut387(K, K.Y, H, PL);
       if (PL.ok && PL.H <= C.reachTop) { top = PL.top; lx = PL.lx; lz = PL.lz; }
     }
     if (fin(top) && (!ENV.inBounds || ENV.inBounds(lx, lz)) && (hands337(lx, lz) || K.kind === 'col') && (K.kind === 'col' || landOk(top, lx, lz, H))) {
@@ -1297,6 +1317,16 @@ function overAir(x, z, y, px, pz, H) {
   }
   return false;
 }
+const O387 = [0, 0];
+function fallOut387(h, V, dt, y, H) {
+  if (!ENV.out387 || V.vy > 0 || !(h.pos.z > CLIMB337.reachZ) || !(y - supportH238(h.pos.x, h.pos.z, y + 0.05, H) > 1.2)) return;
+  if (!ENV.out387(h.pos.x, y, h.pos.z, 0.34, O387)) return;
+  const l = Math.hypot(O387[0], O387[1]);
+  if (!(l > 1e-4)) return;
+  const ux = O387[0] / l, uz = O387[1] / l, m = Math.min(l, 9 * dt), qx = h.pos.x + ux * m, qz = h.pos.z + uz * m, vn = h.vel.x * ux + h.vel.z * uz;
+  if (vn < 0) { h.vel.x -= ux * vn; h.vel.z -= uz * vn; }
+  if (!overAir(qx, qz, y, h.pos.x, h.pos.z, H)) { h.pos.x = qx; h.pos.z = qz; LEDGE387.n.outs = (LEDGE387.n.outs || 0) + 1; }
+}
 export function vertAfter238(h, dt, px, pz, py, ctx, ev, hFn) {
   const V = vstate238(h), H = hFn || ENV.h;
   VRC238.free = false; VRC238.standY = NaN; VRC238.dropOK = false; VRC238.grade = NaN;
@@ -1324,6 +1354,7 @@ export function vertAfter238(h, dt, px, pz, py, ctx, ev, hFn) {
       else if (!overAir(px, h.pos.z, y, px, pz, H)) { h.pos.x = px; h.vel.x = 0; }
       else { h.pos.x = px; h.pos.z = pz; h.vel.x *= -0.15; h.vel.z *= -0.15; }
     }
+    if (LEDGE387.live) fallOut387(h, V, dt, y, H);
     V.vy = Math.max(-VERT238.vMax, V.vy - VERT238.g * dt);
     let ny = y + V.vy * dt;
     if (ny > V.peakY || !fin(V.peakY)) V.peakY = ny;

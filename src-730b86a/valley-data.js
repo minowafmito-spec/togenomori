@@ -6,6 +6,7 @@ import { VRC238 } from './vert238.js';
 import { HEAD348, headHost348, top348, cover348 } from './head348.js';
 import { on349, north349, fall349, northRaw349 } from './north349.js';
 import { CLIMB294, CLIMB337 } from './climb294.js';
+import { LEDGE387, over387, on387, step387 } from './ledge387.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function curve(pts) {
@@ -376,6 +377,7 @@ const blockedStep = (ax, az, bx, bz, swim = false) => {
   const d = Math.hypot(bx - ax, bz - az);
   if (d < 1e-5) return false;
   const ha = valleyHeight(ax, az), hb = valleyHeight(bx, bz);
+  if (swim && LEDGE387.live && VRC238.own) { const k7 = step387(ax, az, bx, bz, VRC238.feetY, ha, hb); if (k7) return k7 < 0 || (k7 > 1 && !VRC238.dropOK); }
   if (swim) {
     const wa = valleyWaterLevel(az), wb = valleyWaterLevel(bz), da = Math.max(0, wa - ha), dbw = Math.max(0, wb - hb);
     if (SWIM238.live && az > 120 && bz > 120 && swimStepOk238(da, wa, hb, dbw)) { if (dbw < 0.05 && hb - ha > VALLEY.slopeBlock * d + 0.03) VSTEP.swimClimb++; return false; }
@@ -392,13 +394,13 @@ export function valleySteep294(ax, az, bx, bz) {
   return valleyHeight(bx, bz) - valleyHeight(ax, az) > (VRC238.grade > 0 ? VRC238.grade : VALLEY.slopeBlock) * d + 0.03;
 }
 const RQ337 = { d: 0, s: 0 };
-const high337 = (L) => ((CLIMB337.on && VRC238.hand337) || top348(L.x, L.z)) && L.y - ravineFloor227(ravineAt227(L.x, L.z, RQ337).s) > CLIMB337.keep;
+const high337 = (L) => ((CLIMB337.on && VRC238.hand337) || on387(L.x, L.z, L.y, valleyHeight(L.x, L.z))   || top348(L.x, L.z)) && L.y - ravineFloor227(ravineAt227(L.x, L.z, RQ337).s) > CLIMB337.keep;
 export function valleyStep(pos, last) {
   VSTEP.k = 1; VSTEP.depth = 0;
   if (!(pos.z > VALLEY.z0 + 1) && !(last.z > VALLEY.z0 + 1)) return;
   let dx = pos.x - last.x, dz = pos.z - last.z;
   if (!(dx * dx + dz * dz < 2.25)) return;
-  const Wd = VALLEY.wade, depth = valleyDepth(pos.x, pos.z);
+  const Wd = VALLEY.wade, depth = LEDGE387.live && VRC238.own && VRC238.feetY > valleyWaterLevel(pos.z) + 0.4 ? 0 : valleyDepth(pos.x, pos.z);
   VSTEP.depth = depth;
   if (depth > Wd.from && !SWIM238.live) {
     let k = 1 - Wd.lose * sstep(Wd.from, Wd.full, depth);
@@ -410,10 +412,11 @@ export function valleyStep(pos, last) {
   if (slideStep(pos, last.x, last.z, SWIM238.on)) VSTEP.blocked++;
   if (A229.on && pos.z > AREA227.carveZ && !high337(last)) ravineKeep229(pos, valleyHeight);
 }
+const own387 = (x, z, swim) => (swim && LEDGE387.live && VRC238.own ? over387(x, z, valleyHeight(x, z), VRC238.feetY + LEDGE387.tol) : valleyHeight(x, z));
 function slideStep(pos, lx, lz, swim = false) {
   if (!blockedStep(lx, lz, pos.x, pos.z, swim)) return 0;
   const dx = pos.x - lx, dz = pos.z - lz;
-  const e = 0.3, gx = valleyHeight(lx + e, lz) - valleyHeight(lx - e, lz), gz = valleyHeight(lx, lz + e) - valleyHeight(lx, lz - e);
+  const e = 0.3, gx = own387(lx + e, lz, swim) - own387(lx - e, lz, swim), gz = own387(lx, lz + e, swim) - own387(lx, lz - e, swim);
   const gl = Math.hypot(gx, gz);
   if (gl > 1e-4) {
     const tx = -gz / gl, tz = gx / gl, along = dx * tx + dz * tz;
