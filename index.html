@@ -818,21 +818,33 @@
   const note = document.getElementById('first362'), start = document.getElementById('startBtn'), load = document.getElementById('load'), bar = document.getElementById('load134');
   const phone = matchMedia('(pointer: coarse)').matches;
   note.textContent = phone ? '初めて開くときは約35MBを読み込みます。Wi-Fiにつないで、1〜2分ほどお待ちください。' : '初めて開くときは約210MBを読み込むため、数分かかることがあります。パソコンではChromeかEdgeがおすすめです。';
-  const say = (t) => { note.textContent = t; const b = document.createElement('button'); b.textContent = 'もう一度読み込む'; b.onclick = () => location.reload(); note.append(b); };
+  const KEY = 'toge-again', WAIT = [3, 5, 8, 15, 30, 45, 60, 60, 60, 60, 60, 60];
+  const tries = () => { try { return +sessionStorage.getItem(KEY) || 0; } catch (e) { return 99; } };
+  const forget = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
+  const say = (t, label) => { note.textContent = t; const b = document.createElement('button'); b.textContent = label || 'もう一度読み込む'; b.onclick = () => { forget(); location.reload(); }; note.append(b); };
   if (!('DecompressionStream' in window) || !('noModule' in HTMLScriptElement.prototype) || !(window.HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) { say('このブラウザは古いため、ゲームを開けません。ChromeかSafariを最新にしてください。'); return; }
+  window.__again362 = () => {
+    if (window.__hunt || note.querySelector('button')) return;
+    const n = tries(), why = '新しい版に切り替えている途中のようです。';
+    let kept = false; if (n < WAIT.length) { try { sessionStorage.setItem(KEY, String(n + 1)); kept = +sessionStorage.getItem(KEY) === n + 1; } catch (e) {} }
+    if (!kept) { say(n >= WAIT.length ? '読み込めませんでした。数分たってから、もう一度開いてください。' : why); return; }
+    let left = WAIT[n]; say(why, '今すぐ読み込む');
+    const tick = () => { note.firstChild.textContent = why + left + '秒後に自動で読み込み直します。'; if (left-- <= 0) location.reload(); else setTimeout(tick, 1000); };
+    tick();
+  };
   const said = () => load.textContent + (bar ? bar.textContent : '');
   let lost = false, last = '', since = performance.now();
   addEventListener('unhandledrejection', () => { lost = true; });
   addEventListener('error', () => { lost = true; }, true);
-  new MutationObserver(() => { if (!start.disabled) note.remove(); }).observe(start, { attributes: true, attributeFilter: ['disabled'] });
+  new MutationObserver(() => { if (!start.disabled) { forget(); note.remove(); } }).observe(start, { attributes: true, attributeFilter: ['disabled'] });
   const t = setInterval(() => {
-    if (!start.disabled) { clearInterval(t); note.remove(); return; }
+    if (!start.disabled) { clearInterval(t); forget(); note.remove(); return; }
     const s = said(), now = performance.now(); if (s !== last) { last = s; since = now; }
     if (!lost || now - since < 12000 || note.querySelector('button')) return;
     say('読み込みが途中で止まりました。' + (phone ? 'ほかのアプリの中で開いているときは、SafariかChromeで開き直してください。' : ''));
   }, 500);
 })();
 </script>
-<script type="module" src="src-9e2348e/main.js"></script>
+<script type="module" src="src-9e2348e/main.js" onerror="window.__again362 && window.__again362()"></script>
 </body>
 </html>
