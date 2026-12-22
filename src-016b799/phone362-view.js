@@ -4,7 +4,10 @@ import { card340, cardMesh340 } from './area229.js';
 import { cull253 } from './perf253-view.js';
 import { createShed363, textures363 } from './shed363.js';
 import { step380 } from './shade380.js';
+import { LOAD381, snap381, rest381 } from './load381.js';
 const fin = Number.isFinite, P = PHONE362;
+const LOOK381 = LOAD381.look === true, STILL381 = LOAD381.still === true, BOX381 = LOAD381.box ? LOAD381.boxes : null, own381 = (o) => (o.isMesh ? (o.isInstancedMesh ? o.boundingSphere : o.geometry && o.geometry.boundingSphere) || null : null);
+let now381 = 0;
 if (P.on) THREE.DefaultLoadingManager.setURLModifier(photo362);
 const NEVER = 0, LIVE = 1, STILL = 2, CELL = 3, CARD = 4;
 const S = { scene: null, camera: null, boxes: [], cells: new Map(), x: 1e9, y: 0, z: 0, trees: 0, cards: 0, culled: 0, walked: 0, of: 0, ms: 0, frames: 0 };
@@ -287,7 +290,8 @@ function look(o) {
     return;
   }
   if (e.kind === STILL && o.isMesh) { const b = o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere; if (b && (b.center.x !== e.gx || b.center.z !== e.gz || b.radius !== e.gr)) e.kind = LIVE; }
-  if (e.kind === LIVE) {
+  if (STILL381 && e.kind === STILL) { const m = o.matrix.elements; if (m[12] !== e.lx || m[13] !== e.ly || m[14] !== e.lz) e.kind = LIVE; }
+  if (e.kind === LIVE && !(LOOK381 && e.seen === true && o.matrixAutoUpdate !== false && rest381(o, e, own381(o), now381))) {
     if (e.off) o.updateMatrixWorld(true);
     if (!measure(o)) {
       if (!P.stand.test(o.name) || !o.children.length) { e.kind = NEVER; e.off = false; stands(o, e); return; }
@@ -299,8 +303,10 @@ function look(o) {
       e.kind = STILL;
       const b = !o.isMesh ? null : o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere;
       if (b) { e.gx = b.center.x; e.gz = b.center.z; e.gr = b.radius; }
+      const m = o.matrix.elements; e.lx = m[12]; e.ly = m[13]; e.lz = m[14];
     }
     e.seen = true;
+    if (LOOK381) snap381(o, e, own381(o), now381);
   }
   const d = Math.hypot(e.x - S.x, e.y - S.y, e.z - S.z) - e.r;
   const R = reach362(e.r, LIVE362.end);
@@ -363,7 +369,7 @@ function leave(now, most = 40) {
 function boxesOf(scene) {
   const out = [{ o: scene, act: [], at: 0 }];
   for (const o of scene.children) {
-    if (o.isMesh || o.isLOD || !o.children || o.children.length < P.group || !P.groups.test(o.name)) continue;
+    if (o.isMesh || o.isLOD || !o.children || o.children.length < P.group || !(P.groups.test(o.name) || (BOX381 !== null && BOX381.test(o.name)))) continue;
     o.p362 = { kind: NEVER, off: false, box: true };
     out.push({ o, act: [], at: 0 });
     for (const q of o.children) if (!q.isMesh && !q.isLOD && q.children.length >= P.group) { q.p362 = { kind: NEVER, off: false, box: true }; out.push({ o: q, act: [], at: 0 }); }
@@ -377,7 +383,7 @@ export function frame362(fogFar, all = false) {
   if (fin(fogFar)) LIVE362.end = Math.max(20, fogFar + P.past);
   if (!fin(c.x + c.y + c.z)) return;
   const jump = all || Math.hypot(c.x - S.x, c.z - S.z) > P.jump;
-  S.x = c.x; S.y = c.y; S.z = c.z; S.walked = S.of = 0;
+  S.x = c.x; S.y = c.y; S.z = c.z; S.walked = S.of = 0; now381++;
   for (const B of S.boxes) {
     const all = B.o.children, n = all.length, act = B.act;
     const k = jump ? n : Math.min(n, Math.max(P.look, Math.ceil(n / P.rounds)));

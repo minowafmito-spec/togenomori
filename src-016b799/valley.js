@@ -29,7 +29,8 @@ import { HEAD348 } from './head348.js';
 import { ridgeSide373 } from './ridge373.js';
 import { PERF252 } from './perf252.js';
 import { PERF253 } from './perf253.js';
-import { cull253 } from './perf253-view.js';
+import { cull253, still253 } from './perf253-view.js';
+import { LOAD381 } from './load381.js';
 import { load252, build252 } from './perf252-view.js';
 import { LOOK242, drawn242, passMax242, gapFree242 } from './look242.js';
 import { REACH240 } from './reach240.js';
@@ -2695,6 +2696,7 @@ export async function buildValley({ scene, assets, world, quality = {}, forestOb
           ms.customDepthMaterial = src.customDepthMaterial; ms.customDistanceMaterial = src.customDistanceMaterial;
           ms.onBeforeRender = src.onBeforeRender; ms.userData = { ...src.userData };
           band.add(ms);
+          if (PHONE362.on && LOAD381.vale) still253([ms]);
           if (into && !/Needles|Leaves/.test(mName(src))) into.push(ms); else if (leaf) leaf.push(ms);
         }
         return;

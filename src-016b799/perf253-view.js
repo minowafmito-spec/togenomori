@@ -534,6 +534,13 @@ function batchKeyOf(o, safe) {
   return batchKey253({ geo: g.id, mat: m.id, cast: o.castShadow, receive: o.receiveShadow, order: o.renderOrder,
     depth: o.customDepthMaterial ? o.customDepthMaterial.id : 0, dist: o.customDistanceMaterial ? o.customDistanceMaterial.id : 0, layers: o.layers.mask & ~MIRROR_MASK, pass: sonly ? 2 : 1 });
 }
+const EX = [];
+export function still253(list) {
+  if (!PERF253.on || !list) return 0;
+  let n = 0;
+  for (const o of list) if (o && o.isMesh === true && o.matrixAutoUpdate === false && !EX.includes(o)) { EX.push(o); n++; }
+  return n;
+}
 function batchScan() {
   BT.scans++;
   if (!ST.renderer || !ST.scene) return;
@@ -548,13 +555,24 @@ function batchScan() {
     if (!L) { L = []; by.set(key, L); }
     L.push(i);
   }
+  const xs = [], at = (i) => (i < 0 ? xs[-i - 1] : objs[i]);
+  for (let j = 0; j < EX.length; j++) {
+    const o = EX[j];
+    if (o.p253grp === true || o.parent === null || o.matrixAutoUpdate !== false) continue;
+    o.updateWorldMatrix(true, false);
+    const key = batchKeyOf(o, true);
+    if (key === null) continue;
+    let L = by.get('x' + key);
+    if (!L) { L = []; by.set('x' + key, L); }
+    xs.push(o); L.push(-xs.length);
+  }
   const B = PERF253.BATCH, CR = PERF253.CROWN, fresh = [];
   for (const [key, L] of by) {
     if (L.length < B.min) continue;
     BT.keys.add(key);
-    const o0 = objs[L[0]], g = o0.p253lev ? o0.p253lev[0] : o0.geometry, n = L.length, sonly = PERF253.BATCH.skip.test(o0.material.name || '');
+    const o0 = at(L[0]), g = o0.p253lev ? o0.p253lev[0] : o0.geometry, n = L.length, sonly = PERF253.BATCH.skip.test(o0.material.name || '');
     const bm = new THREE.InstancedMesh(g, o0.material, n);
-    for (let k = 0; k < n; k++) { const o = objs[L[k]]; o.updateWorldMatrix(true, false); bm.setMatrixAt(k, o.matrixWorld); o.p253grp = true; }
+    for (let k = 0; k < n; k++) { const o = at(L[k]); o.updateWorldMatrix(true, false); bm.setMatrixAt(k, o.matrixWorld); o.p253grp = true; }
     bm.name = o0.name; bm.castShadow = o0.castShadow; bm.receiveShadow = o0.receiveShadow; bm.renderOrder = o0.renderOrder;
     bm.customDepthMaterial = o0.customDepthMaterial; bm.customDistanceMaterial = o0.customDistanceMaterial;
     bm.layers.mask = o0.layers.mask & ~MIRROR_MASK;
@@ -567,7 +585,7 @@ function batchScan() {
     bm.updateMatrixWorld(true);
     const api = cull253(bm, { cast: bm.castShadow, kind: 'batch', lod: o0.p253lev || null, lodD: o0.p253lev ? [CR.bush, CR.bushLow] : null });
     if (!api) { ST.scene.remove(bm); continue; }
-    const G = { bm, api, objs: L.map((i) => objs[i]), self: Int32Array.from(L), top: Int32Array.from(L.map((i) => (top.has(FZ.root[i]) ? top.get(FZ.root[i]) : -1))),
+    const G = { bm, api, objs: L.map(at), self: Int32Array.from(L, (i) => (i < 0 ? -1 : i)), top: Int32Array.from(L.map((i) => (i >= 0 && top.has(FZ.root[i]) ? top.get(FZ.root[i]) : -1))),
       on: new Uint8Array(n), geo: g, mat: o0.material, lev: o0.p253lev || null, cast: o0.castShadow, sonly };
     for (let k = 0; k < n; k++) api.hide(k, true);
     BT.groups.push(G);
@@ -587,8 +605,8 @@ function batchStep() {
     const G = BT.groups[gi], L = G.objs; let wantG = want && (BT.only < 0 || BT.only === gi);
     if (wantG && LIVE362.ask !== null && !G.sonly && G.ok !== true) { G.ok = LIVE362.ask(G.bm, G.mat); wantG = G.ok; }
     for (let k = 0; k < L.length; k++) {
-      const o = L[k], ri = FZ.root[G.self[k]];
-      let v = wantG && FZ.moved[ri] === 0;
+      const o = L[k], si = G.self[k], ri = si < 0 ? -1 : FZ.root[si];
+      let v = wantG && (ri < 0 || FZ.moved[ri] === 0);
       const t = G.top[k];
       if (v && t >= 0 && !sameAs(objs[t], a, t * 10)) { release(ri); v = false; }
       if (v) v = o.material === G.mat && (o.geometry === G.geo || (G.lev !== null && o.geometry === G.lev[1])) && o.castShadow === G.cast && shownInTree(o);

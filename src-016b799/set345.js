@@ -1,5 +1,6 @@
 const Q = typeof location !== 'undefined' ? location.search : '';
 import { PHONE362 } from './phone362.js';
+import { VIEW381 } from './load381.js';
 export const flag345 = (search) => !/[?&]set345=0\b/.test(search || '');
 export const SET345 = { on: flag345(Q) };
 export const EASE345 = { hurt: 1, deal: 1, dodge: 0, aim: 1, st: 1, view: 1 };
@@ -98,13 +99,13 @@ export function stepIn345(L, d, reach) {
 }
 const FOG5 = { color: null, near: 0, far: 0 };
 export function fogFor345(fog, k = EASE345.view) {
-  if (PHONE362.on) { FOG5.color = fog.color; FOG5.near = fog.near * k * PHONE362.haze[0]; FOG5.far = fog.far * k * PHONE362.haze[1]; return FOG5; }
+  if (PHONE362.on) { FOG5.color = fog.color; FOG5.near = fog.near * k * PHONE362.haze[0]; FOG5.far = fog.far * k * PHONE362.haze[1] * VIEW381.k; return FOG5; }
   if (k === 1) return fog;
   FOG5.color = fog.color; FOG5.near = fog.near * k; FOG5.far = fog.far * k;
   return FOG5;
 }
 export function fogSet345(fog, far, k = EASE345.view) {
-  if (PHONE362.on) { fog.near *= PHONE362.haze[0]; fog.far *= PHONE362.haze[1]; }
+  if (PHONE362.on) { fog.near *= PHONE362.haze[0]; fog.far *= PHONE362.haze[1] * VIEW381.k; }
   if (k === 1) return;
   fog.near *= k;
   fog.far = k < 1 ? fog.far * k : Math.min(fog.far * k, Math.max(fog.far, far * 0.97));

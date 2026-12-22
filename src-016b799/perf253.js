@@ -1,5 +1,6 @@
 const Q = typeof location !== 'undefined' ? location.search : '';
 import { PHONE362 } from './phone362.js';
+import { LOAD381 } from './load381.js';
 const fin = Number.isFinite;
 const OFF = (/[?&]perf253off=([\w,]+)/.exec(Q) || [0, ''])[1].split(',');
 const ALL = !/[?&]perf253=0\b/.test(Q);
@@ -36,6 +37,7 @@ export const PERF253 = {
   },
 };
 if (PHONE362.on) { Object.assign(PERF253.GRASS, PHONE362.grass); Object.assign(PERF253.CROWN, PHONE362.crown); Object.assign(PERF253.SHADOW, PHONE362.shadow); PERF253.CULL.farLow = PHONE362.farLow; }
+if (PHONE362.on && LOAD381.bark) PERF253.BATCH.skip = /(?!)/;
 export function ownMatrix253(src) {
   if (typeof src !== 'string' || !src) return true;
   const s = src.replace(/[ \t]+/g, ' ');

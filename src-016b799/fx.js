@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { PHONE362 } from './phone362.js';
+import { LOAD381, mote381 } from './load381.js';
 export const HDR_ADD = 2.2;
 export function hdrAdd(m, k = HDR_ADD) {
   m.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
@@ -346,6 +348,7 @@ export class Particles {
       it.mesh.geometry = this.geos[p.look];
       it.spin = (Math.random() - 0.5) * 2;
       it.mesh.visible = true;
+      it.mesh.layers.mask = 1;
       it.mesh.position.copy(pos);
       it.mesh.position.x += (Math.random() - 0.5) * 0.2 * spread;
       it.mesh.position.z += (Math.random() - 0.5) * 0.2 * spread;
@@ -431,8 +434,10 @@ export class Particles {
     const cp = this._cp96 ??= new THREE.Vector3(), fw = this._fw96 ??= new THREE.Vector3();
     if (p96) { cp.copy(camera.position); fw.set(0, 0, -1).applyQuaternion(cq); }
     const scrH = 2 * Math.tan((camera.fov || 55) * Math.PI / 360);
+    const far381 = PHONE362.on && LOAD381.motes, c381 = camera.position, k381 = (typeof innerHeight === 'number' && innerHeight > 0 ? innerHeight : 720) / scrH;
     for (const it of this.items) {
       if (!it.mesh.visible) continue;
+      if (far381) it.mesh.layers.mask = mote381(it.s ?? it.size, it.mesh.position.distanceTo(c381), it.mesh.layers.mask !== 0, k381) ? 1 : 0;
       const look = it.p.look;
       if (DUST104.on && p96 && (look === 'strand' || look === 'flake')) {
         const d = it.mesh.position.distanceTo(cp), t = Math.min(1, Math.max(0, (d - 0.35) / 0.65)), s0 = (it.s ?? it.size) * t * t * (3 - 2 * t);

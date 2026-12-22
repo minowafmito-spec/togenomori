@@ -12,6 +12,7 @@ import { SETTINGS, fixedPixelRatio, shadowSize } from './settings.js';
 import { SET338 } from './set338.js';
 import { PHONE362 } from './phone362.js';
 import { LITE378 } from './lite378.js';
+import { LOAD381, ease381, window381 } from './load381.js';
 const level = detect();
 export const QUALITY = level === 'low'
   ? { level, maxPixelRatio: 1.25, shadowMap: 1024, softShadows: false, coverDensity: 0.5, motes: 140 }
@@ -26,12 +27,21 @@ export function makeResolutionGovernor(renderer) {
   const P = PHONE362.on && level === 'low' ? PHONE362.ratio : null, low = P ? P.least : 0.75, slow = P ? P.slow : 0.028;
   let base = baseRatio(), ratio = P && !fixed() ? Math.min(base, P.first) : base, sum = 0, n = 0, cooldown = 3;
   let before = 0, noHelp = false, fast = 0;
+  const V = P && LOAD381.view ? LOAD381.sight : null;
+  let vs = 0, vn = 0;
   const set = (r) => { ratio = r; renderer.setPixelRatio(ratio); };
   set(ratio);
   return {
     get ratio() { return ratio; },
     reset() { base = baseRatio(); set(P && !fixed() ? Math.min(base, ratio) : base); sum = 0; n = 0; cooldown = 3; before = 0; noHelp = false; fast = 0; },
     sample(realDt, active) {
+      if (V) {
+        ease381(realDt);
+        if (active && realDt <= 0.25 && !document.hidden) {
+          vs += realDt; vn++;
+          if (vs >= V.win) { const a = vs / vn; vs = 0; vn = 0; window381(a, !!fixed() || noHelp || ratio <= low || a >= slow); }
+        }
+      }
       if (fixed()) return;
       if (!active || realDt > 0.25 || document.hidden) return;
       if (cooldown > 0) { cooldown -= realDt; return; }

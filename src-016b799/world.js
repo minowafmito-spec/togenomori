@@ -51,6 +51,8 @@ import { under334 } from './seafin334.js';
 import { SWIM238 } from './swim238.js';
 import { AIR359 } from './air359.js';
 import { PHONE362, LIVE362 } from './phone362.js';
+import { LOAD381 } from './load381.js';
+import { puffSet381 } from './load381-view.js';
 import { SHADE380 } from './shade380.js';
 import { GROUND364, groundFar364 } from './ground364.js';
 import { width363 } from './shed363.js';
@@ -6005,15 +6007,19 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
   const smoke = [];
   const FS = FIRE_SMOKE;
   const S47 = CAMPFIRE47.smoke, smokeWind = new THREE.Vector2(...CAMP.wind).normalize();
+  const puffs381 = PHONE362.on && LOAD381.puffs ? puffSet381(scene, puffTex, Math.max(FS.count, S47.count) + 10 + CAMP67.steam.count,
+    [(base.x + chimney.x) / 2, (base.y + chimney.y) / 2 + 3, (base.z + chimney.z) / 2],
+    Math.hypot(base.x - chimney.x, base.y - chimney.y, base.z - chimney.z) / 2 + Math.max(FS.rise, S47.rise) + S47.drift + 3) : null;
+  if (puffs381 && typeof window !== 'undefined') window.__puffs381 = puffs381;
   for (const [src, n, rise, size, op, col, start, speed, grow, fire] of [[base, Math.max(FS.count, S47.count), FS.rise, FS.size, FS.op, FS.color, FS.start, FS.speed, FS.grow, true],
     [chimney, 10, 3.0, 1.3, 0.5, 0x868a8f, 0.2, 0.16, 1.4, false]]) {
     for (let i = 0; i < n; i++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: col, transparent: true, depthWrite: false }));
+      const s = puffs381 ? puffs381.puff(col, 1.5, 4.5) : new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: col, transparent: true, depthWrite: false }));
       const p = { s, src, i, n, fire, phase: i / n, rise, size, op, start, speed, grow, o: 0, rot: (i * 1.3) % 6.28 };
       s.onBeforeRender = (r, sc, cam) => {
         s.material.opacity = p.o * THREE.MathUtils.smoothstep(cam.position.distanceTo(s.position), 1.5, 4.5);
       };
-      scene.add(s);
+      if (!puffs381) scene.add(s);
       smoke.push(p);
     }
   }
@@ -6039,13 +6045,13 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
   if (potRim) {
     const ST = CAMP67.steam;
     for (let i = 0; i < ST.count; i++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: ST.color, transparent: true, depthWrite: false }));
+      const s = puffs381 ? puffs381.puff(ST.color, 1.2, 3.5) : new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: ST.color, transparent: true, depthWrite: false }));
       const p = { s, i, o: 0, rot: (i * 2.3) % 6.28, a: i * 2.399 };
       s.onBeforeRender = (r, sc, cam) => {
         s.material.opacity = p.o * THREE.MathUtils.smoothstep(cam.position.distanceTo(s.position), 1.2, 3.5);
       };
       s.visible = false;
-      scene.add(s);
+      if (!puffs381) scene.add(s);
       steam.push(p);
     }
   }
@@ -6100,6 +6106,7 @@ ${SHADE364_GLSL()}      // (path bed pass, POOL_REFL) the rut puddles mirror wha
       p.s.material.rotation = p.rot + k * 0.8;
       p.o = p.op * Math.min(1, k * 4) * (1 - k);
     }
+    if (puffs381) puffs381.fill(smoke, steam);
   };
   const fireHot = new THREE.Color(CAMPFIRE47.light.hot), fireDeep = new THREE.Color(CAMPFIRE47.light.deep);
   const fireHot88 = new THREE.Color(L88.hot), fireDeep88 = new THREE.Color(L88.deep);
@@ -15921,10 +15928,14 @@ function wade65(pos) {
 }
 const HB218 = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
 export function resolveCircle(pos, radius, colliders, hunterCopy = false) {
-  const wading = pos === WADE65.target;
+  const wading = pos === WADE65.target, sq381 = LOAD381.circle === true;
   const free238 = wading && VRC238.free, sy238 = wading ? VRC238.standY : NaN;
   if (wading && !free238) wade65(pos);
   for (const c of colliders) {
+    if (sq381 && !c.line && (sy238 !== sy238 || c.top238 !== undefined || c.in294 === true || Number.isFinite(c.top))) {
+      const ex = pos.x - c.x, ez = pos.z - c.z, em = c.r + radius;
+      if (ex * ex + ez * ez >= em * em) continue;
+    }
     if (sy238 === sy238 && topOf238(c, heightAt) <= sy238) continue;
     if (sy238 === sy238 && c.tree295 && c.tree295.fork5 <= sy238) continue;
     let cx = c.x, cz = c.z;
